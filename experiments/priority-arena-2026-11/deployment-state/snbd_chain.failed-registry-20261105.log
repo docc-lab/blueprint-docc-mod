@@ -1,0 +1,7 @@
+20:11:09 prepare nt (nt) -> /users/tomislav/deployments/dsb-sn/retctx-snbd-nt-src-20261105T201109Z
+  File "/users/tomislav/blueprint-perf/utils/prepare_dsb_sn_e2e.py", line 30, in command
+    return subprocess.run(list(map(str, argv)), check=True, **kwargs)
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['docker', 'run', '--rm', '-v', '/users/tomislav/deployments/dsb-sn/retctx-snbd-nt-src-20261105T201109Z/builds/nt/collector.yaml:/config.yaml:ro', '10.10.1.1:30000/otelcontribcol@sha256:34866d82ab94e8b10198973e84db496b2ffbe1c1eb969d402f69c99e78dc40dd', 'validate', '--config=/config.yaml']' returned non-zero exit status 127.
+20:12:30 CHAIN FAILED: prepare nt

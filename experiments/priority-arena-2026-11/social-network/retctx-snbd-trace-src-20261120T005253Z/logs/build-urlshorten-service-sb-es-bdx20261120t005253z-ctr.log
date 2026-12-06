@@ -1,0 +1,154 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 2.06kB done
+#1 DONE 0.8s
+
+#2 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#2 DONE 0.5s
+
+#3 docker-image://docker.io/docker/dockerfile:1@sha256:4edf897a3ffa55b89f906fc8cc78afdb3f1834cc9c7083565e611a8a7d5fe99e
+#3 CACHED
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 2.06kB done
+#1 DONE 0.8s
+
+#4 [internal] load build definition from Dockerfile
+#4 DONE 0.0s
+
+#5 [internal] load metadata for docker.io/library/busybox@sha256:e5877866756a3714cd11309f0b34e7c2c62406fdbfcae39c96beabb5dd4005a7
+#5 ...
+
+#6 [internal] load metadata for docker.io/library/golang@sha256:5cf287a799e6b94384bad13d16b14904c531f51ba65792237e122ce42b392f61
+#6 DONE 0.9s
+
+#7 [internal] load metadata for gcr.io/distroless/base-debian12@sha256:fabbf1c0c357a3d42550111351daed089b20a2c954df13ee2fcff60602515e84
+#7 ...
+
+#5 [internal] load metadata for docker.io/library/busybox@sha256:e5877866756a3714cd11309f0b34e7c2c62406fdbfcae39c96beabb5dd4005a7
+#5 DONE 1.0s
+
+#7 [internal] load metadata for gcr.io/distroless/base-debian12@sha256:fabbf1c0c357a3d42550111351daed089b20a2c954df13ee2fcff60602515e84
+#7 DONE 1.1s
+
+#8 [internal] load .dockerignore
+#8 transferring context:
+#8 transferring context: 2B done
+#8 DONE 0.8s
+
+#9 FROM docker.io/library/busybox@sha256:e5877866756a3714cd11309f0b34e7c2c62406fdbfcae39c96beabb5dd4005a7
+#9 resolve docker.io/library/busybox@sha256:e5877866756a3714cd11309f0b34e7c2c62406fdbfcae39c96beabb5dd4005a7
+#9 ...
+
+#10 [internal] load build context
+#10 transferring context: 20.80MB 0.3s done
+#10 DONE 1.6s
+
+#9 FROM docker.io/library/busybox@sha256:e5877866756a3714cd11309f0b34e7c2c62406fdbfcae39c96beabb5dd4005a7
+#9 resolve docker.io/library/busybox@sha256:e5877866756a3714cd11309f0b34e7c2c62406fdbfcae39c96beabb5dd4005a7 1.6s done
+#9 DONE 1.6s
+
+#11 [urlshorten_service_sb_es_bdx20261120t005253z_proc 1/6] FROM docker.io/library/golang@sha256:5cf287a799e6b94384bad13d16b14904c531f51ba65792237e122ce42b392f61
+#11 resolve docker.io/library/golang@sha256:5cf287a799e6b94384bad13d16b14904c531f51ba65792237e122ce42b392f61
+#11 resolve docker.io/library/golang@sha256:5cf287a799e6b94384bad13d16b14904c531f51ba65792237e122ce42b392f61 1.8s done
+#11 CACHED
+
+#12 [stage-1 1/8] FROM gcr.io/distroless/base-debian12@sha256:fabbf1c0c357a3d42550111351daed089b20a2c954df13ee2fcff60602515e84
+#12 resolve gcr.io/distroless/base-debian12@sha256:fabbf1c0c357a3d42550111351daed089b20a2c954df13ee2fcff60602515e84 1.8s done
+#12 CACHED
+
+#9 FROM docker.io/library/busybox@sha256:e5877866756a3714cd11309f0b34e7c2c62406fdbfcae39c96beabb5dd4005a7
+#9 CACHED
+
+#13 [urlshorten_service_sb_es_bdx20261120t005253z_proc 2/6] COPY ./urlshorten_service_sb_es_bdx20261120t005253z_proc /src
+#13 DONE 5.0s
+
+#14 [urlshorten_service_sb_es_bdx20261120t005253z_proc 3/6] WORKDIR /src
+#14 DONE 1.9s
+
+#15 [urlshorten_service_sb_es_bdx20261120t005253z_proc 4/6] RUN --mount=type=cache,id=dsb-sn-gomod,target=/go/pkg/mod go mod download
+#15 DONE 3.0s
+
+#16 [urlshorten_service_sb_es_bdx20261120t005253z_proc 5/6] RUN mkdir /urlshorten_service_sb_es_bdx20261120t005253z_proc
+#16 DONE 2.3s
+
+#17 [urlshorten_service_sb_es_bdx20261120t005253z_proc 6/6] RUN --mount=type=cache,id=dsb-sn-gomod,target=/go/pkg/mod --mount=type=cache,id=dsb-sn-gobuild,target=/root/.cache/go-build go build -o /urlshorten_service_sb_es_bdx20261120t005253z_proc ./urlshorten_service_sb_es_bdx20261120t005253z_proc
+#17 DONE 9.8s
+
+#18 [stage-1 2/8] COPY --from=urlshorten_service_sb_es_bdx20261120t005253z_proc /urlshorten_service_sb_es_bdx20261120t005253z_proc /urlshorten_service_sb_es_bdx20261120t005253z_proc
+#18 DONE 1.8s
+
+#19 [stage-1 3/8] COPY --from=busybox@sha256:e5877866756a3714cd11309f0b34e7c2c62406fdbfcae39c96beabb5dd4005a7 /bin/sh /bin/sh
+#19 DONE 2.0s
+
+#20 [stage-1 4/8] COPY ./build.sh /
+#20 DONE 1.6s
+
+#21 [stage-1 5/8] RUN ["/bin/sh", "./build.sh"]
+#21 DONE 2.2s
+
+#22 [stage-1 6/8] COPY ./run.sh /
+#22 DONE 1.6s
+
+#23 exporting to image
+#23 exporting layers
+#23 exporting layers 2.0s done
+#23 writing image sha256:00fe4b06fd64222b56051eeebc5e97005f8c9e181fd5ec8f134630702d8d09ec 0.0s done
+#23 naming to 10.10.1.1:30000/urlshorten-service-sb-es-bdx20261120t005253z-ctr:latest 0.1s done
+#23 DONE 2.5s
+The push refers to repository [10.10.1.1:30000/urlshorten-service-sb-es-bdx20261120t005253z-ctr]
+afb6d04ec917: Preparing
+d606cde9d265: Preparing
+574f510e416e: Preparing
+a750dec97ac3: Preparing
+89f63a4386a3: Preparing
+8b8a764c859e: Preparing
+99847da578ef: Preparing
+5904c32f457c: Preparing
+6e7fbcf090d0: Preparing
+ad51d0769d16: Preparing
+4cde6b0bb6f5: Preparing
+bd3cdfae1d3f: Preparing
+6f1cdceb6a31: Preparing
+af5aa97ebe6c: Preparing
+4d049f83d9cf: Preparing
+114dde0fefeb: Preparing
+35b5ba6e08cd: Preparing
+8fa10c0194df: Preparing
+7223ea1323e8: Preparing
+8b8a764c859e: Waiting
+99847da578ef: Waiting
+5904c32f457c: Waiting
+6e7fbcf090d0: Waiting
+6f1cdceb6a31: Waiting
+af5aa97ebe6c: Waiting
+4d049f83d9cf: Waiting
+114dde0fefeb: Waiting
+8fa10c0194df: Waiting
+7223ea1323e8: Waiting
+35b5ba6e08cd: Waiting
+ad51d0769d16: Waiting
+4cde6b0bb6f5: Waiting
+bd3cdfae1d3f: Waiting
+d606cde9d265: Pushed
+a750dec97ac3: Pushed
+afb6d04ec917: Pushed
+574f510e416e: Pushed
+8b8a764c859e: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+99847da578ef: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+89f63a4386a3: Pushed
+5904c32f457c: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+6e7fbcf090d0: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+ad51d0769d16: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+4cde6b0bb6f5: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+bd3cdfae1d3f: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+6f1cdceb6a31: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+af5aa97ebe6c: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+4d049f83d9cf: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+114dde0fefeb: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+35b5ba6e08cd: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+8fa10c0194df: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+7223ea1323e8: Mounted from uniqueid-service-sb-es-bdx20261120t005253z-ctr
+latest: digest: sha256:6532c10f977ee3a273b4a558753d441c14785be96e0003bfb1c28e4448ab8cd6 size: 4275

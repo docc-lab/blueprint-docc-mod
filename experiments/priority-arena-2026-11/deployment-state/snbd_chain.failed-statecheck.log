@@ -1,0 +1,14 @@
+05:59:32 prepare nt (nt) -> /users/tomislav/deployments/dsb-sn/retctx-snbd-nt-src-20261106T055932Z
+06:00:13 build nt
+06:10:38 built nt
+06:10:38 prepare trace (v,pb,cgpb,sb) -> /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261106T061038Z
+06:13:05 build trace
+06:54:11 built trace
+06:54:14 derived and fitted /users/tomislav/deployments/dsb-sn/retctx-snbd-nt-20261106T065411Z
+06:54:14 run /users/tomislav/deployments/dsb-sn/retctx-snbd-nt-20261106T065411Z
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 567, in prefill
+    state = app_state(case, sub / 'app-state.json', strict=True)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 534, in app_state
+    assert not (strict and state['errors']), state['errors']
+AssertionError: ["post-cache: CalledProcessError(126, ['kubectl', '-n', 'dsb-sn', 'exec', 'post-cache-nt-es-bdx20261106t055932z-ctr-8cdc75f7c-74tlx', '--', 'redis-cli', 'INFO', 'memory'])"]
+07:01:50 CHAIN FAILED: run /users/tomislav/deployments/dsb-sn/retctx-snbd-nt-20261106T065411Z

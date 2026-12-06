@@ -1,0 +1,15 @@
+00:52:53 campaign: snapshots off; workload compose; protocol ramp; collector 10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b; derive extra '--priority-arena'; runs pb:arenafix-r1
+00:52:53 reusing built source /users/tomislav/deployments/dsb-sn/retctx-snbd-nt-src-20261106T055932Z
+00:52:53 prepare trace (v,pb,cgpb,sb) -> /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z
+00:56:07 build trace
+01:39:45 built trace
+01:39:45 start pb (arenafix-r1)
+01:39:57 derived and fitted /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261120T013954Z
+01:39:57 run /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261120T013954Z
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 499, in run_load
+    check_sdk_config(case)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 494, in check_sdk_config
+    assert not bad, f'bridge SDKs without the agents\' configuration {want}: {bad}'
+AssertionError: bridge SDKs without the agents' configuration {'cpd_min': 2, 'cpd_max': 6}: {'otelcol-pb-es-bdx20261120t005253z-ctr-2654l': {'cpd_min': None, 'cpd_max': None}, 'otelcol-pb-es-bdx20261120t005253z-ctr-4xvsb': {'cpd_min': None, 'cpd_max': None}, 'otelcol-pb-es-bdx20261120t005253z-ctr-4zjgg': {'cpd_min': None, 'cpd_max': None}, 'otelcol-pb-es-bdx20261120t005253z-ctr-g2mnt': {'cpd_min': None, 'cpd_max': None}, 'otelcol-pb-es-bdx20261120t005253z-ctr-lmm5n': {'cpd_min': None, 'cpd_max': None}, 'otelcol-pb-es-bdx20261120t005253z-ctr-qw65v': {'cpd_min': None, 'cpd_max': None}, 'otelcol-pb-es-bdx20261120t005253z-ctr-r6hhx': {'cpd_min': None, 'cpd_max': None}, 'otelcol-pb-es-bdx20261120t005253z-ctr-sndnt': {'cpd_min': None, 'cpd_max': None}}
+01:42:02 RUN FAILED /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261120T013954Z (logs in /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261120T013954Z/failure-logs)
+01:42:02 CHAIN COMPLETE (failed runs: pb:/users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261120T013954Z)

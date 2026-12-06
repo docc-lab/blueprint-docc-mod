@@ -1,0 +1,5 @@
+Not a measurement. The deployment never became ready (stopped by hand after 6 min in deploy): post-cache and user-cache
+ran the memcached image from snbd-backend-manifest.yaml while the zero-work spec wires them as Redis (probes on 6379),
+and fit_cluster_8core_sn.py put userid-service on node-11, which has no collector agent, so its SDK waited for its
+configuration forever. Fixed 2026-11-20: the zero-work build uses sn-backend-manifest.yaml (5 MongoDB, 5 Redis), and
+userid-service runs on node-6 (500m). Pod descriptions and logs in failure-logs/.

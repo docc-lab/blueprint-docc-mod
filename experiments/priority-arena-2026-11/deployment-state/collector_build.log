@@ -1,0 +1,86 @@
+🔵 INFO: Starting OpenTelemetry Collector build and push process...
+🔵 INFO: Target registry: 10.10.1.1:30000
+🔵 INFO: Building Docker image...
+COMPONENT=otelcontribcol make docker-component
+make[1]: Entering directory '/users/tomislav/opentelemetry-collector-contrib'
+GOOS=linux GOARCH=amd64 make otelcontribcol
+make[2]: Entering directory '/users/tomislav/opentelemetry-collector-contrib'
+./internal/buildscripts/ocb-add-replaces.sh otelcontribcol
+Wrote replace statements to cmd/otelcontribcol/builder-config-replaced.yaml
+/users/tomislav/opentelemetry-collector-contrib/.tools/builder --skip-compilation --config cmd/otelcontribcol/builder-config-replaced.yaml
+2026-10-29T12:05:08.484-0600	INFO	internal/command.go:98	OpenTelemetry Collector Builder	{"version": "v0.139.1-0.20251106125304-a6a176660925"}
+2026-10-29T12:05:08.485-0600	INFO	internal/command.go:103	Using config file	{"path": "cmd/otelcontribcol/builder-config-replaced.yaml"}
+2026-10-29T12:05:08.495-0600	INFO	builder/config.go:161	Using go	{"go-executable": "/usr/local/go/bin/go"}
+2026-10-29T12:05:08.613-0600	INFO	builder/main.go:106	Sources created	{"path": "./cmd/otelcontribcol"}
+2026-10-29T12:14:59.507-0600	INFO	builder/main.go:210	Getting go modules
+2026-10-29T12:17:13.492-0600	INFO	builder/main.go:113	Generating source codes only, the distribution will not be compiled.
+cd ./cmd/otelcontribcol && GO111MODULE=on CGO_ENABLED=0 go build -trimpath -o ../../bin/otelcontribcol_linux_amd64 \
+	-tags "" .
+make[2]: Leaving directory '/users/tomislav/opentelemetry-collector-contrib'
+cp ./bin/otelcontribcol_linux_amd64 ./cmd/otelcontribcol/otelcontribcol
+docker build --platform linux/amd64 -t otelcontribcol ./cmd/otelcontribcol/
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile:
+#1 transferring dockerfile: 464B 0.0s done
+#1 DONE 0.9s
+
+#2 [internal] load metadata for docker.io/library/alpine:latest@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412
+#2 DONE 2.5s
+
+#3 [internal] load .dockerignore
+#3 transferring context:
+#3 transferring context: 2B done
+#3 DONE 0.5s
+
+#4 [prep 1/2] FROM docker.io/library/alpine:latest@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412
+#4 resolve docker.io/library/alpine:latest@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412
+#4 resolve docker.io/library/alpine:latest@sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412 0.7s done
+#4 sha256:4b7ce07002c69e8f3d704a9c5d6fd3053be500b7f1c69fc0d80990c2ad8dd412 9.22kB / 9.22kB done
+#4 sha256:85f2b723e106c34644cd5851d7e81ee87da98ac54672b29947c052a45d31dc2f 1.02kB / 1.02kB done
+#4 sha256:706db57fb2063f39f69632c5b5c9c439633fda35110e65587c5d85553fd1cc38 581B / 581B done
+#4 DONE 1.9s
+
+#5 [internal] load build context
+#5 transferring context: 298.11MB 4.3s
+#5 transferring context: 507.84MB 7.1s done
+#5 DONE 10.3s
+
+#6 [prep 2/2] RUN apk --update add ca-certificates
+#6 2.944 fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/APKINDEX.tar.gz
+#6 3.393 fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/community/x86_64/APKINDEX.tar.gz
+#6 4.195 (1/1) Installing ca-certificates (20261020-r0)
+#6 4.242 Executing busybox-1.37.0-r19.trigger
+#6 4.262 Executing ca-certificates-20261020-r0.trigger
+#6 4.334 OK: 8 MiB in 17 packages
+#6 DONE 15.4s
+
+#7 [stage-1 1/2] COPY --from=prep /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+#7 DONE 1.0s
+
+#8 [stage-1 2/2] COPY otelcontribcol /
+#8 DONE 10.0s
+
+#9 exporting to image
+#9 exporting layers
+#9 exporting layers 5.6s done
+#9 writing image sha256:3139682ff08ba60bbca7c281b87abfcffadbf426289ff1a730a97916636035aa 0.1s done
+#9 naming to docker.io/library/otelcontribcol 0.1s done
+#9 DONE 6.1s
+rm ./cmd/otelcontribcol/otelcontribcol
+make[1]: Leaving directory '/users/tomislav/opentelemetry-collector-contrib'
+🔵 INFO: Tagging image for registry...
+🔵 INFO: Pushing image to registry 10.10.1.1:30000...
+The push refers to repository [10.10.1.1:30000/otelcontribcol]
+f383eaccf2e9: Preparing
+8d3205357e33: Preparing
+8d3205357e33: Pushed
+f383eaccf2e9: Pushed
+latest: digest: sha256:c917434b43412c55d52a21b674580d5950b3c5ec24ca57deffafbe24c0993153 size: 740
+🔵 INFO: Successfully built and pushed 10.10.1.1:30000/otelcontribcol:latest
+🔵 INFO: Image digest: <none>
+🔵 INFO: Image details:
+REPOSITORY                       TAG       SIZE      CREATED AT
+10.10.1.1:30000/otelcontribcol   latest    508MB     2026-10-29 12:45:54 -0600 MDT
+🔵 INFO: Build and push completed successfully! 🎉

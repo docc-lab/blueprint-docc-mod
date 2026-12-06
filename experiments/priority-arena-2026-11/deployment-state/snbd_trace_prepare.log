@@ -1,0 +1,18 @@
++ /users/tomislav/blueprint-perf/utils/build_deploy_dsb.sh -s docker_v_es_bd -n v_bd_20261120t005253z --extra x20261120t005253z --gc natural --collector passthrough --anti-affinity --wrk2api-deploy --skip-build
++ docker run --rm -v /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z/builds/v/collector.yaml:/config.yaml:ro 10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b validate --config=/config.yaml
+Unable to find image '10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b' locally
+10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b: Pulling from otelcontribcol
+18ec6d9e09fc: Already exists
+c00015c19ae0: Already exists
+Digest: sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b
+Status: Downloaded newer image for 10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b
++ /users/tomislav/blueprint-perf/utils/build_deploy_dsb.sh -s docker_pb_es_bd -n pb_bd_20261120t005253z --extra x20261120t005253z --gc natural --collector passthrough --anti-affinity --wrk2api-deploy --skip-build --cpd-min 2 --cpd-max 6 --reverse-policy inverse_depth
++ docker run --rm -v /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z/builds/pb/collector.yaml:/config.yaml:ro 10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b validate --config=/config.yaml
++ /users/tomislav/blueprint-perf/utils/build_deploy_dsb.sh -s docker_cgpb_es_bd -n cgpb_bd_20261120t005253z --extra x20261120t005253z --gc natural --collector passthrough --anti-affinity --wrk2api-deploy --skip-build --cpd-min 2 --cpd-max 6 --reverse-policy inverse_depth
++ docker run --rm -v /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z/builds/cgpb/collector.yaml:/config.yaml:ro 10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b validate --config=/config.yaml
++ /users/tomislav/blueprint-perf/utils/build_deploy_dsb.sh -s docker_sb_es_bd -n sb_bd_20261120t005253z --extra x20261120t005253z --gc natural --collector passthrough --anti-affinity --wrk2api-deploy --skip-build --cpd-min 2 --cpd-max 6 --reverse-policy inverse_depth
++ docker run --rm -v /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z/builds/sb/collector.yaml:/config.yaml:ro 10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b validate --config=/config.yaml
++ docker run --rm -v /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z/builds/v-s10/collector.yaml:/config.yaml:ro 10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b validate --config=/config.yaml
++ docker run --rm -v /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z/builds/pb-s10/collector.yaml:/config.yaml:ro 10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b validate --config=/config.yaml
++ docker run --rm -v /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z/builds/cgpb-s10/collector.yaml:/config.yaml:ro 10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b validate --config=/config.yaml
++ docker run --rm -v /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z/builds/sb-s10/collector.yaml:/config.yaml:ro 10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b validate --config=/config.yaml

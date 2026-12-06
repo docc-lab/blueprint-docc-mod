@@ -1,0 +1,9 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: jaeger-v-es-x-ctr}
+spec: {template: {spec: {containers: [{name: jaeger, image: "10.10.1.1:30000/jaegertracing-all-in-one@sha256:e9347fd587d49ea03e0542c0d7d3a423cbeda8de1513a8e262bc44c96bf5e8c9"}]}}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: elasticsearch-v-es-x-ctr}
+spec: {template: {spec: {containers: [{name: elasticsearch, image: "10.10.1.1:30000/docker.elastic.co-elasticsearch-elasticsearch@sha256:d321fb8d67c248448429d648bdad056b787e65308b5274ee85faefbc2fb970fa"}]}}}

@@ -1,0 +1,49 @@
+2026-11-20T00:47:44.099575439Z Running post_storage_service_pb_es_bdx20261119t235341z_ctr
+2026-11-20T00:47:44.099618437Z Required environment variables:
+2026-11-20T00:47:44.099627482Z   OTELCOL_PB_ES_BDX20261119T235341Z_DIAL_ADDR=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:44.099634635Z   POST_CACHE_PB_ES_BDX20261119T235341Z_DIAL_ADDR=post-cache-pb-es-bdx20261119t235341z-ctr:11211
+2026-11-20T00:47:44.099641286Z   POST_DB_PB_ES_BDX20261119T235341Z_DIAL_ADDR=post-db-pb-es-bdx20261119t235341z-ctr:27017
+2026-11-20T00:47:44.099647849Z   POST_STORAGE_SERVICE_PB_ES_BDX20261119T235341Z_GRPC_BIND_ADDR=0.0.0.0:12345
+2026-11-20T00:47:44.099775221Z post_storage_service_pb_es_bdx20261119t235341z_ctr started post_storage_service_pb_es_bdx20261119t235341z_proc
+2026-11-20T00:47:44.106271825Z 2026/11/20 00:47:44 INFO Running post_storage_service_pb_es_bdx20261119t235341z_proc
+2026-11-20T00:47:44.106380491Z 2026/11/20 00:47:44 INFO otelcol_pb_es_bdx20261119t235341z.dial_addr = otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:44.106399862Z 2026/11/20 00:47:44 INFO post_cache_pb_es_bdx20261119t235341z.dial_addr = post-cache-pb-es-bdx20261119t235341z-ctr:11211
+2026-11-20T00:47:44.106430343Z 2026/11/20 00:47:44 INFO post_db_pb_es_bdx20261119t235341z.dial_addr = post-db-pb-es-bdx20261119t235341z-ctr:27017
+2026-11-20T00:47:44.106445587Z 2026/11/20 00:47:44 INFO post_storage_service_pb_es_bdx20261119t235341z.grpc.bind_addr = 0.0.0.0:12345
+2026-11-20T00:47:44.106590036Z 2026/11/20 00:47:44 INFO post_storage_service_pb_es_bdx20261119t235341z_proc built post_storage_service_pb_es_bdx20261119t235341z_proc.stdoutmetriccollector (*opentelemetry.StdoutMetricCollector)
+2026-11-20T00:47:44.106611083Z 2026/11/20 00:47:44 INFO post_storage_service_pb_es_bdx20261119t235341z_proc built post_storage_service_pb_es_bdx20261119t235341z_proc.logger (*slogger.SLogger)
+2026-11-20T00:47:44.106624380Z 2026/11/20 00:47:44 INFO post_storage_service_pb_es_bdx20261119t235341z_proc built post_cache_pb_es_bdx20261119t235341z.dial_addr (string) = post-cache-pb-es-bdx20261119t235341z-ctr:11211
+2026-11-20T00:47:44.107900496Z 2026/11/20 00:47:44 INFO post_storage_service_pb_es_bdx20261119t235341z_proc built post_cache_pb_es_bdx20261119t235341z.client (*memcached.Memcached)
+2026-11-20T00:47:44.107935258Z 2026/11/20 00:47:44 INFO post_storage_service_pb_es_bdx20261119t235341z_proc built post_db_pb_es_bdx20261119t235341z.dial_addr (string) = post-db-pb-es-bdx20261119t235341z-ctr:27017
+2026-11-20T00:47:44.108178780Z 2026/11/20 00:47:44 INFO post_storage_service_pb_es_bdx20261119t235341z_proc built post_db_pb_es_bdx20261119t235341z.client (*mongodb.MongoDB)
+2026-11-20T00:47:44.112655734Z 2026/11/20 00:47:44 snbounded: index post.post(post_id) unique=true ready
+2026-11-20T00:47:44.112676988Z 2026/11/20 00:47:44 INFO post_storage_service_pb_es_bdx20261119t235341z_proc built post_storage_service_pb_es_bdx20261119t235341z (*snbounded.PostStorageServiceImpl)
+2026-11-20T00:47:44.112690558Z 2026/11/20 00:47:44 INFO post_storage_service_pb_es_bdx20261119t235341z_proc built otelcol_pb_es_bdx20261119t235341z.dial_addr (string) = otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:44.112702476Z 2026/11/20 00:47:44 INFO 🔵 Creating new PathBridgeProcessor agentEndpoint=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:44.112737626Z 2026/11/20 00:47:44 INFO 🔵 Using endpoint endpoint=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:44.112835815Z 2026/11/20 00:47:44 INFO ✅ PathBridgeProcessor created successfully
+2026-11-20T00:47:44.112850349Z 2026/11/20 00:47:44 INFO 🔵 Ancestry mode configured mode="\x00"
+2026-11-20T00:47:44.112858520Z 2026/11/20 00:47:44 INFO 🔵 About to fetch full config
+2026-11-20T00:47:44.114454110Z 2026/11/20 00:47:44 INFO Config discovery successful attempt=1 waited=2ms config_keys=3
+2026-11-20T00:47:44.114477520Z 2026/11/20 00:47:44 INFO Fetched config JSON config="{\n  \"cpd_max\": 6,\n  \"cpd_min\": 2,\n  \"reverse_policy\": \"inverse_depth\"\n}"
+2026-11-20T00:47:44.114497083Z 2026/11/20 00:47:44 INFO Successfully discovered full config config_keys=3 checkpoint_distance=0 cpd_min=2 cpd_max=6 reverse_policy=inverse_depth reverse_probability=0 reverse_passthrough=false
+2026-11-20T00:47:44.114510846Z 2026/11/20 00:47:44 INFO 🟢 Successfully fetched full config config_keys=3
+2026-11-20T00:47:44.114524952Z 2026/11/20 00:47:44 INFO ✅ OTCollectorTracer initialized bridge_kind=pb addr=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:44.114540243Z 2026/11/20 00:47:44 INFO post_storage_service_pb_es_bdx20261119t235341z_proc built otelcol_pb_es_bdx20261119t235341z.client (*otelcol.OTCollectorTracer)
+2026-11-20T00:47:44.116889594Z panic: tracing invariant broken: OT_BRIDGE is one of v, vanilla, pb, path, rc, cgpb, sb or empty (kind=pb_es_bd)
+2026-11-20T00:47:44.116910831Z 
+2026-11-20T00:47:44.116921104Z goroutine 1 [running]:
+2026-11-20T00:47:44.116979056Z github.com/blueprint-uservices/blueprint/runtime/core/backend.InvariantBroken({0xd5d6f7, 0x3f}, {0x777c017ba98?, 0x194?, 0x16?})
+2026-11-20T00:47:44.116998927Z 	/src/runtime/core/backend/invariant.go:32 +0x8b
+2026-11-20T00:47:44.117018806Z github.com/blueprint-uservices/blueprint/runtime/plugins/opentelemetry/interceptors.variantFor({0xd2a288?, 0x1592fa8?})
+2026-11-20T00:47:44.117030100Z 	/src/runtime/plugins/opentelemetry/interceptors/interceptors.go:125 +0x1ec
+2026-11-20T00:47:44.117041312Z github.com/blueprint-uservices/blueprint/runtime/plugins/opentelemetry/interceptors.NewServerInterceptor({0x170e2f8?, 0x777c00c0d70?}, {0x7fd0da027658, 0x777c00a3008}, {0xd2a288, 0x8})
+2026-11-20T00:47:44.117053227Z 	/src/runtime/plugins/opentelemetry/interceptors/interceptors.go:68 +0x7d
+2026-11-20T00:47:44.117060982Z main.set_post_storage_service_pb_es_bdx20261119t235341z_proc_Definitions.func6(0x777c01a6620)
+2026-11-20T00:47:44.117069490Z 	/src/post_storage_service_pb_es_bdx20261119t235341z_proc/post_storage_service_pb_es_bdx20261119t235341z_proc.go:167 +0x92
+2026-11-20T00:47:44.117087379Z github.com/blueprint-uservices/blueprint/runtime/plugins/golang.(*Namespace).Get(0x777c01a6620, {0xd5fbec, 0x44}, {0x1527c68, 0x777c01fc350})
+2026-11-20T00:47:44.117101820Z 	/src/runtime/plugins/golang/namespace.go:456 +0x2d0
+2026-11-20T00:47:44.117133044Z github.com/blueprint-uservices/blueprint/runtime/plugins/golang.(*NamespaceBuilder).Build(0x777c0093020, {0x170e288, 0x17cb480})
+2026-11-20T00:47:44.117159568Z 	/src/runtime/plugins/golang/namespace.go:240 +0x2d7
+2026-11-20T00:47:44.117172794Z main.main()
+2026-11-20T00:47:44.117196630Z 	/src/post_storage_service_pb_es_bdx20261119t235341z_proc/main.go:69 +0xf8

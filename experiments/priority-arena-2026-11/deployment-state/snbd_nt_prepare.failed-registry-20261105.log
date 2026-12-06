@@ -1,0 +1,19 @@
++ /users/tomislav/blueprint-perf/utils/build_deploy_dsb.sh -s docker_nt_es_bd -n nt_bd_20261105t201109z --extra x20261105t201109z --gc natural --collector passthrough --anti-affinity --wrk2api-deploy --skip-build
++ docker run --rm -v /users/tomislav/deployments/dsb-sn/retctx-snbd-nt-src-20261105T201109Z/builds/nt/collector.yaml:/config.yaml:ro 10.10.1.1:30000/otelcontribcol@sha256:34866d82ab94e8b10198973e84db496b2ffbe1c1eb969d402f69c99e78dc40dd validate --config=/config.yaml
+Unable to find image '10.10.1.1:30000/otelcontribcol@sha256:34866d82ab94e8b10198973e84db496b2ffbe1c1eb969d402f69c99e78dc40dd' locally
+10.10.1.1:30000/otelcontribcol@sha256:34866d82ab94e8b10198973e84db496b2ffbe1c1eb969d402f69c99e78dc40dd: Pulling from otelcontribcol
+18ec6d9e09fc: Already exists
+1641d2d6651e: Already exists
+Digest: sha256:34866d82ab94e8b10198973e84db496b2ffbe1c1eb969d402f69c99e78dc40dd
+Status: Downloaded newer image for 10.10.1.1:30000/otelcontribcol@sha256:34866d82ab94e8b10198973e84db496b2ffbe1c1eb969d402f69c99e78dc40dd
+docker: Error response from daemon: failed to create task for container: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: exec: "/bin/sh": stat /bin/sh: no such file or directory: unknown.
+Traceback (most recent call last):
+  File "/users/tomislav/blueprint-perf/utils/prepare_dsb_sn_nw.py", line 694, in <module>
+    prepare(args.out.resolve(), args.namespace, args.collector_image, args.resume, kinds,
+  File "/users/tomislav/blueprint-perf/utils/prepare_dsb_sn_nw.py", line 636, in prepare
+    command(['docker', 'run', '--rm', '-v', f'{case}/collector.yaml:/config.yaml:ro',
+  File "/users/tomislav/blueprint-perf/utils/prepare_dsb_sn_e2e.py", line 30, in command
+    return subprocess.run(list(map(str, argv)), check=True, **kwargs)
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['docker', 'run', '--rm', '-v', '/users/tomislav/deployments/dsb-sn/retctx-snbd-nt-src-20261105T201109Z/builds/nt/collector.yaml:/config.yaml:ro', '10.10.1.1:30000/otelcontribcol@sha256:34866d82ab94e8b10198973e84db496b2ffbe1c1eb969d402f69c99e78dc40dd', 'validate', '--config=/config.yaml']' returned non-zero exit status 127.

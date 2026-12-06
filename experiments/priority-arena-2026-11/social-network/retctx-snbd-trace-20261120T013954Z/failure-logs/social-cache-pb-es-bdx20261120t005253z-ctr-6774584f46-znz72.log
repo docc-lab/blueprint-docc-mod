@@ -1,0 +1,66 @@
+2026-11-20T01:40:16.417710121Z Starting Redis Server
+2026-11-20T01:40:16.429244930Z 1:C 20 Nov 2026 01:40:16.429 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+2026-11-20T01:40:16.429273677Z 1:C 20 Nov 2026 01:40:16.429 * Redis version=8.6.8, bits=64, commit=00000000, modified=1, pid=1, just started
+2026-11-20T01:40:16.429281662Z 1:C 20 Nov 2026 01:40:16.429 * Configuration loaded
+2026-11-20T01:40:16.429766533Z 1:M 20 Nov 2026 01:40:16.429 * monotonic clock: POSIX clock_gettime
+2026-11-20T01:40:16.430809750Z 1:M 20 Nov 2026 01:40:16.430 * Running mode=standalone, port=6379.
+2026-11-20T01:40:16.431290270Z 1:M 20 Nov 2026 01:40:16.431 * <bf> RedisBloom version 8.6.6 (Git=unknown)
+2026-11-20T01:40:16.431305816Z 1:M 20 Nov 2026 01:40:16.431 * <bf> Registering configuration options: [
+2026-11-20T01:40:16.431316901Z 1:M 20 Nov 2026 01:40:16.431 * <bf> 	{ bf-error-rate       :      0.01 }
+2026-11-20T01:40:16.431324039Z 1:M 20 Nov 2026 01:40:16.431 * <bf> 	{ bf-initial-size     :       100 }
+2026-11-20T01:40:16.431331041Z 1:M 20 Nov 2026 01:40:16.431 * <bf> 	{ bf-expansion-factor :         2 }
+2026-11-20T01:40:16.431337939Z 1:M 20 Nov 2026 01:40:16.431 * <bf> 	{ cf-bucket-size      :         2 }
+2026-11-20T01:40:16.431344746Z 1:M 20 Nov 2026 01:40:16.431 * <bf> 	{ cf-initial-size     :      1024 }
+2026-11-20T01:40:16.431351490Z 1:M 20 Nov 2026 01:40:16.431 * <bf> 	{ cf-max-iterations   :        20 }
+2026-11-20T01:40:16.431358275Z 1:M 20 Nov 2026 01:40:16.431 * <bf> 	{ cf-expansion-factor :         1 }
+2026-11-20T01:40:16.431364952Z 1:M 20 Nov 2026 01:40:16.431 * <bf> 	{ cf-max-expansions   :        32 }
+2026-11-20T01:40:16.431371652Z 1:M 20 Nov 2026 01:40:16.431 * <bf> ]
+2026-11-20T01:40:16.431686008Z 1:M 20 Nov 2026 01:40:16.431 * Module 'bf' loaded from /usr/local/lib/redis/modules//redisbloom.so
+2026-11-20T01:40:16.434823265Z 1:M 20 Nov 2026 01:40:16.434 * <search> Redis version found by RedisSearch : 8.6.8 - oss
+2026-11-20T01:40:16.434845608Z 1:M 20 Nov 2026 01:40:16.434 * <search> RediSearch version 8.6.8 (Git=03edbf8)
+2026-11-20T01:40:16.435095889Z 1:M 20 Nov 2026 01:40:16.435 * <search> Low level api version 1 initialized successfully
+2026-11-20T01:40:16.435111649Z 1:M 20 Nov 2026 01:40:16.435 * <search> gc: ON, prefix min length: 2, min word length to stem: 4, prefix max expansions: 200, query timeout (ms): 500, timeout policy: return, oom policy: return, cursor read size: 1000, cursor max idle (ms): 300000, max doctable size: 1000000, max number of search results:  1000000, default scorer: BM25STD, 
+2026-11-20T01:40:16.435123178Z 1:M 20 Nov 2026 01:40:16.435 * <search> Initialized thread pools!
+2026-11-20T01:40:16.435130238Z 1:M 20 Nov 2026 01:40:16.435 * <search> Disabled workers threadpool of size 0
+2026-11-20T01:40:16.435177433Z 1:M 20 Nov 2026 01:40:16.435 * <search> Subscribe to config changes
+2026-11-20T01:40:16.435194772Z 1:M 20 Nov 2026 01:40:16.435 * <search> Subscribe to cluster slot migration events
+2026-11-20T01:40:16.435220607Z 1:M 20 Nov 2026 01:40:16.435 * <search> Enabled role change notification
+2026-11-20T01:40:16.435878949Z 1:M 20 Nov 2026 01:40:16.435 * <search> Cluster configuration: AUTO partitions, type: 0, coordinator timeout: 0ms
+2026-11-20T01:40:16.436412873Z 1:M 20 Nov 2026 01:40:16.436 * Module 'search' loaded from /usr/local/lib/redis/modules//redisearch.so
+2026-11-20T01:40:16.436840263Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> RedisTimeSeries version 80609, git_sha=8fbddf0b7c78350354d47fb1a0a029d1378b143b
+2026-11-20T01:40:16.436856487Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> Redis version found by RedisTimeSeries : 8.6.8 - oss
+2026-11-20T01:40:16.436868870Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> Registering configuration options: [
+2026-11-20T01:40:16.436876987Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> 	{ ts-compaction-policy   :              }
+2026-11-20T01:40:16.436884048Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> 	{ ts-num-threads         :            3 }
+2026-11-20T01:40:16.436890912Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> 	{ ts-retention-policy    :            0 }
+2026-11-20T01:40:16.436906823Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> 	{ ts-duplicate-policy    :        block }
+2026-11-20T01:40:16.436916930Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> 	{ ts-chunk-size-bytes    :         4096 }
+2026-11-20T01:40:16.436924068Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> 	{ ts-encoding            :   compressed }
+2026-11-20T01:40:16.436930890Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> 	{ ts-ignore-max-time-diff:            0 }
+2026-11-20T01:40:16.436937704Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> 	{ ts-ignore-max-val-diff :     0.000000 }
+2026-11-20T01:40:16.436944534Z 1:M 20 Nov 2026 01:40:16.436 * <timeseries> ]
+2026-11-20T01:40:16.456370370Z 1:M 20 Nov 2026 01:40:16.456 * <timeseries> Detected redis oss (cluster-enabled=no)
+2026-11-20T01:40:16.456904181Z 1:M 20 Nov 2026 01:40:16.456 * <timeseries> Subscribe to ASM events
+2026-11-20T01:40:16.456921916Z 1:M 20 Nov 2026 01:40:16.456 * <timeseries> Enabled diskless replication
+2026-11-20T01:40:16.456933049Z 1:M 20 Nov 2026 01:40:16.456 * Module 'timeseries' loaded from /usr/local/lib/redis/modules//redistimeseries.so
+2026-11-20T01:40:16.457486170Z 1:M 20 Nov 2026 01:40:16.457 * <ReJSON> Created new data type 'ReJSON-RL'
+2026-11-20T01:40:16.457782904Z 1:M 20 Nov 2026 01:40:16.457 * <ReJSON> version: 80600 git sha: unknown branch: unknown
+2026-11-20T01:40:16.457800927Z 1:M 20 Nov 2026 01:40:16.457 * <ReJSON> Exported RedisJSON_V1 API
+2026-11-20T01:40:16.457812263Z 1:M 20 Nov 2026 01:40:16.457 * <ReJSON> Exported RedisJSON_V2 API
+2026-11-20T01:40:16.457819193Z 1:M 20 Nov 2026 01:40:16.457 * <ReJSON> Exported RedisJSON_V3 API
+2026-11-20T01:40:16.457826092Z 1:M 20 Nov 2026 01:40:16.457 * <ReJSON> Exported RedisJSON_V4 API
+2026-11-20T01:40:16.457852911Z 1:M 20 Nov 2026 01:40:16.457 * <ReJSON> Exported RedisJSON_V5 API
+2026-11-20T01:40:16.457861972Z 1:M 20 Nov 2026 01:40:16.457 * <ReJSON> Exported RedisJSON_V6 API
+2026-11-20T01:40:16.457868805Z 1:M 20 Nov 2026 01:40:16.457 * <ReJSON> Enabled diskless replication
+2026-11-20T01:40:16.457875592Z 1:M 20 Nov 2026 01:40:16.457 * <ReJSON> Initialized shared string cache, thread safe: true.
+2026-11-20T01:40:16.457882543Z 1:M 20 Nov 2026 01:40:16.457 * Module 'ReJSON' loaded from /usr/local/lib/redis/modules//rejson.so
+2026-11-20T01:40:16.457889285Z 1:M 20 Nov 2026 01:40:16.457 * <search> Acquired RedisJSON_V6 API
+2026-11-20T01:40:16.458085771Z 1:M 20 Nov 2026 01:40:16.457 * Server initialized
+2026-11-20T01:40:16.458098072Z 1:M 20 Nov 2026 01:40:16.458 * Ready to accept connections tcp
+2026-11-20T01:40:16.458105035Z 1:M 20 Nov 2026 01:40:16.458 # WARNING: Redis does not require authentication and is not protected by network restrictions. Redis will accept connections from any IP address on any network interface.
+2026-11-20T01:41:17.034689214Z 1:M 20 Nov 2026 01:41:17.034 * 10000 changes in 60 seconds. Saving...
+2026-11-20T01:41:17.035147963Z 1:M 20 Nov 2026 01:41:17.035 * Background saving started by pid 32
+2026-11-20T01:41:17.050822691Z 32:C 20 Nov 2026 01:41:17.050 * BGSAVE done, 1860 keys saved, 0 keys skipped, 392386 bytes written.
+2026-11-20T01:41:17.114266882Z 32:C 20 Nov 2026 01:41:17.114 * DB saved on disk
+2026-11-20T01:41:17.115318207Z 32:C 20 Nov 2026 01:41:17.115 * Fork CoW for RDB: current 1 MB, peak 1 MB, average 0 MB
+2026-11-20T01:41:17.136495375Z 1:M 20 Nov 2026 01:41:17.136 * Background saving terminated with success

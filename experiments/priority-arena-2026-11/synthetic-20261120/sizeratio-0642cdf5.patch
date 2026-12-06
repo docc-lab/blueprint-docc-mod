@@ -1,0 +1,830 @@
+diff --git a/processor/priorityprocessor/priorityarenareceiver/README.md b/processor/priorityprocessor/priorityarenareceiver/README.md
+index 9ba04a3d19..bb9be758b9 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/README.md
++++ b/processor/priorityprocessor/priorityarenareceiver/README.md
+@@ -22,7 +22,8 @@ it manages itself. The Go heap then holds little more than gRPC's per-request st
+   the container once, at start) and split into `block_kib` blocks. A request occupies a chain of
+   whole blocks. Bookkeeping is int32 arrays, so the GC neither scans nor counts any of it.
+ * **Admission**, per request, from the `bridges-priority: hp|lp` header the bridges SDK sets:
+-  * LP is admitted while the blocks in use stay within `lp_limit_percentage` of the arena.
++  * LP is admitted while the blocks in use stay within `lp_limit_percentage` of the arena
++    (or `lp_percentage` of the container), or below the checkpoint band of an adaptive limit.
+   * A checkpoint (HP) is admitted if there are free blocks. Otherwise the **newest** queued LP
+     requests are evicted until there are. If queued LP is not enough, LP being sent is evicted
+     too, newest send first: the send is cancelled, its requests are dropped instead of
+@@ -32,6 +33,16 @@ it manages itself. The Go heap then holds little more than gRPC's per-request st
+ 
+   Evicted blocks are free at once, so nothing is evicted beyond what a checkpoint needs. Newest
+   first keeps the oldest LP, the part of traces furthest along, intact.
++* **Adaptive LP limit** (`checkpoint_reserve_percentage`). The top of the arena, the band, is for
++  checkpoints alone, and LP is refused once the blocks in use, of either class, reach its lower edge.
++  The band is the reserve scaled by the size ratio r = checkpoint bytes per span ÷ LP bytes per span,
++  never smaller than the reserve: reserve × max(1, r). It then holds about as many checkpoint spans as
++  the reserve would hold LP spans, so LP refused at the limit and checkpoints admitted into the band
++  trade about span for span; once the band is full, checkpoints evict LP as with a fixed limit. Spans
++  and bytes are those of the requests admitted over the last `size_window` seconds that admitted
++  something (refusals do not bias a size per span). Until both classes have been seen over a window,
++  the limit is `lp_percentage`, or the reserve's lower edge. Moving the limit evicts nothing: LP above
++  it drains, and only new LP is refused.
+ * **Before reading.** A gRPC tap refuses a request from its headers alone when its class is
+   already over its limit, so a refused request is never read or copied.
+ * **Counting.** A wire scan counts the request's spans and checks its structure (lengths, wire
+@@ -62,7 +73,9 @@ does not retry), checkpoints `Unavailable` (retried).
+ | `grpc` | `0.0.0.0:4317` | gRPC server settings, as for the OTLP receiver |
+ | `memory_mib` | 128 | Arena size. It is not Go heap: leave it out of `GOMEMLIMIT` |
+ | `memory_percentage` | 0 | Size the arena as this share of the container's memory limit (cgroup) instead. Checkpoints are refused above it, once no LP is left |
+-| `lp_percentage` | 0 | With `memory_percentage`: the share of the container's limit the arena may fill before LP is refused. Replaces `lp_limit_percentage` |
++| `lp_percentage` | 0 | With `memory_percentage`: the share of the container's limit the arena may fill before LP is refused. Replaces `lp_limit_percentage`. With `checkpoint_reserve_percentage`: the limit until the size ratio is known |
++| `checkpoint_reserve_percentage` | 0 | With `memory_percentage`: makes the LP limit adaptive; the checkpoint band is this share of the container's limit × max(1, checkpoint/LP bytes per span) |
++| `size_window` | 30s | How much traffic the span sizes are averaged over |
+ | `block_kib` | 4 | Allocation unit, at least 4. A request wastes half a block on average |
+ | `lp_limit_percentage` | 90 | Share of the arena LP may fill; the rest is kept for checkpoints |
+ | `lp_refusal_code` | `resource_exhausted` | Or `unavailable` |
+@@ -130,6 +143,7 @@ named requests.
+ | Field | |
+ |---|---|
+ | `hp_admitted`, `lp_admitted` | Admitted |
++| `hp_admitted_bytes`, `lp_admitted_bytes`, `hp_admitted_blocks`, `lp_admitted_blocks` | Size of the requests admitted, and the blocks they took |
+ | `hp_refused`, `lp_refused` | Refused after reading |
+ | `hp_refused_requests_predecode`, `lp_refused_requests_predecode` | Requests refused from their headers |
+ | `hp_admitted_by_eviction`, `lp_evicted`, `lp_evicted_requests` | Checkpoints admitted by evicting LP, and the LP evicted |
+@@ -137,8 +151,12 @@ named requests.
+ | `hp_requeued`, `lp_requeued`, `sends`, `send_errors` | Retries |
+ | `hp_queued_spans`, `lp_queued_spans`, `hp_queued_blocks`, `lp_queued_blocks` | Queued now |
+ | `blocks_used`, `blocks_used_max`, `blocks_total`, `block_bytes` | Arena use |
++| `lp_used_blocks`, `lp_limit_blocks`, `size_ratio` | Blocks LP holds, blocks in use up to which LP is admitted, and the size ratio the adaptive limit was set from (NaN before the first window; absent with a fixed limit) |
+ | `gc_cycles`, `gc_cpu_seconds`, `heap_live_bytes`, `heap_objects_bytes`, `heap_allocs_bytes_total` | Go runtime, from `runtime/metrics` |
+ 
++The collector's own metrics (port 8888) carry `otelcol_priorityarena_blocks_used`,
++`otelcol_priorityarena_queued_spans` and `otelcol_priorityarena_lp_limit_blocks`.
++
+ ## Limitations
+ 
+ * Requests must be priority-homogeneous, as the bridges SDK sends them. Without the header a
+diff --git a/processor/priorityprocessor/priorityarenareceiver/config.go b/processor/priorityprocessor/priorityarenareceiver/config.go
+index f88a2d7da8..9c78b8f0f4 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/config.go
++++ b/processor/priorityprocessor/priorityarenareceiver/config.go
+@@ -5,6 +5,7 @@ package priorityarenareceiver // import "github.com/open-telemetry/opentelemetry
+ 
+ import (
+ 	"errors"
++	"fmt"
+ 	"time"
+ 
+ 	"go.opentelemetry.io/collector/component"
+@@ -31,6 +32,15 @@ type Config struct {
+ 	// LPPercentage, with MemoryPercentage, is the share of the container's memory limit the
+ 	// arena may fill before LP is refused. It replaces LPLimitPercentage.
+ 	LPPercentage int `mapstructure:"lp_percentage"`
++	// CheckpointReservePercentage, with MemoryPercentage, makes the LP limit adaptive: the top of
++	// the arena, this share of the container's memory limit scaled by the checkpoint/LP span size
++	// ratio (never less than the reserve), is for checkpoints alone, and LP is refused below it.
++	// Until the ratio is known, the limit is LPPercentage, or the reserve's lower edge if
++	// LPPercentage is not set.
++	CheckpointReservePercentage int `mapstructure:"checkpoint_reserve_percentage"`
++	// SizeWindow is how much traffic the span sizes are averaged over: seconds that admitted
++	// something.
++	SizeWindow time.Duration `mapstructure:"size_window"`
+ 	// BlockKiB is the arena's allocation unit; each request uses whole blocks. At least 4.
+ 	BlockKiB int `mapstructure:"block_kib"`
+ 	// LPLimitPercentage is the share of blocks LP may fill; the rest is kept for checkpoints,
+@@ -84,6 +94,7 @@ func createDefaultConfig() component.Config {
+ 		MaxBatchSpans:     8192,
+ 		MaxBatchKiB:       4096,
+ 		MetricsInterval:   time.Second,
++		SizeWindow:        30 * time.Second,
+ 		Forward: ForwardConfig{
+ 			Timeout: 5 * time.Second, BackoffInitial: 50 * time.Millisecond, BackoffMax: time.Second,
+ 		},
+@@ -102,6 +113,13 @@ func (c *Config) Validate() error {
+ 		return errors.New("memory_percentage must be between 0 (use memory_mib) and 100")
+ 	case c.LPPercentage != 0 && (c.MemoryPercentage == 0 || c.LPPercentage < 0 || c.LPPercentage > c.MemoryPercentage):
+ 		return errors.New("lp_percentage needs memory_percentage, and must not exceed it")
++	case c.CheckpointReservePercentage < 0 || c.CheckpointReservePercentage > 0 &&
++		(c.MemoryPercentage == 0 || c.CheckpointReservePercentage >= c.MemoryPercentage):
++		return errors.New("checkpoint_reserve_percentage needs memory_percentage, and must be below it")
++	case c.CheckpointReservePercentage > 0 && c.LPPercentage > c.MemoryPercentage-c.CheckpointReservePercentage:
++		return errors.New("lp_percentage must not reach into checkpoint_reserve_percentage")
++	case c.CheckpointReservePercentage > 0 && c.SizeWindow < adaptStep:
++		return fmt.Errorf("size_window must be at least %v", adaptStep)
+ 	case c.LPRefusalCode != LPRefusalResourceExhausted && c.LPRefusalCode != LPRefusalUnavailable:
+ 		return errors.New(`lp_refusal_code must be "resource_exhausted" or "unavailable"`)
+ 	case c.Workers < 1:
+diff --git a/processor/priorityprocessor/priorityarenareceiver/receiver.go b/processor/priorityprocessor/priorityarenareceiver/receiver.go
+index ee91cc2fd4..5204f353c2 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/receiver.go
++++ b/processor/priorityprocessor/priorityarenareceiver/receiver.go
+@@ -69,14 +69,15 @@ type arenaReceiver struct {
+ 	obs    *receiverhelper.ObsReport
+ 	lpCode codes.Code
+ 
+-	store  *store
+-	gauges metric.Registration
+-	addr   net.Addr
+-	server *grpc.Server
+-	cc     *grpc.ClientConn
+-	cancel context.CancelFunc
+-	serve  sync.WaitGroup
+-	work   sync.WaitGroup
++	store   *store
++	adapter *lpAdapter // nil when the LP limit is fixed
++	gauges  metric.Registration
++	addr    net.Addr
++	server  *grpc.Server
++	cc      *grpc.ClientConn
++	cancel  context.CancelFunc
++	serve   sync.WaitGroup
++	work    sync.WaitGroup
+ }
+ 
+ var serviceDesc = grpc.ServiceDesc{
+@@ -87,15 +88,18 @@ var serviceDesc = grpc.ServiceDesc{
+ }
+ 
+ func (r *arenaReceiver) Start(ctx context.Context, host component.Host) error {
+-	size, lpPct, err := r.cfg.sizing(containerMemoryLimit, r.set.Logger)
++	sz, err := r.cfg.sizing(memoryLimit, r.set.Logger)
+ 	if err != nil {
+ 		return err
+ 	}
+-	a, err := newArena(size, r.cfg.BlockKiB<<10, r.cfg.Mmap)
++	a, err := newArena(sz.bytes, r.cfg.BlockKiB<<10, r.cfg.Mmap)
+ 	if err != nil {
+ 		return err
+ 	}
+-	r.store = newStore(a, lpPct)
++	r.store = newStore(a, sz.lpPct)
++	if sz.bandPct > 0 {
++		r.adapter = newLPAdapter(r.store, float64(a.nblocks)*sz.bandPct/100, int(r.cfg.SizeWindow/adaptStep), r.set.Logger)
++	}
+ 
+ 	server, err := r.cfg.GRPC.ToServer(ctx, host, r.set.TelemetrySettings,
+ 		configgrpc.WithGrpcServerOption(grpc.ForceServerCodecV2(arenaCodec{})),
+@@ -134,6 +138,9 @@ func (r *arenaReceiver) Start(ctx context.Context, host component.Host) error {
+ 		r.spawn(r.cfg.Workers, func() { p.run(wctx) })
+ 	}
+ 	r.spawn(1, func() { r.metricsLoop(wctx) })
++	if r.adapter != nil {
++		r.spawn(1, func() { r.adapter.run(wctx) })
++	}
+ 	if err := r.registerGauges(); err != nil {
+ 		r.set.Logger.Warn("priorityarena: gauges not registered", zap.Error(err))
+ 	}
+@@ -141,7 +148,8 @@ func (r *arenaReceiver) Start(ctx context.Context, host component.Host) error {
+ 	r.set.Logger.Info("priorityarena receiver listening",
+ 		zap.String("endpoint", ln.Addr().String()),
+ 		zap.Int("arena_blocks", int(a.nblocks)), zap.Int("block_bytes", a.blockSize), zap.Bool("mmap", a.mapped),
+-		zap.Int("lp_limit_blocks", int(r.store.lpLimit)), zap.String("forward", r.cfg.Forward.Endpoint),
++		zap.Int32("lp_limit_blocks", r.store.lpLimit.Load()), zap.Bool("lp_limit_adaptive", r.adapter != nil),
++		zap.String("forward", r.cfg.Forward.Endpoint),
+ 		zap.Int("workers", r.cfg.Workers))
+ 	r.serve.Add(1)
+ 	go func() {
+@@ -250,8 +258,8 @@ func exportHandler(srv any, ctx context.Context, dec func(any) error, intercepto
+ // metrics
+ 
+ // registerGauges publishes the arena's state with the collector's own metrics (port 8888):
+-// blocks in use (queued, in flight or being filled) and spans queued, per class. A drained
+-// receiver has no blocks in use.
++// blocks in use (queued, in flight or being filled), spans queued, and the LP limit in force.
++// A drained receiver has no blocks in use.
+ func (r *arenaReceiver) registerGauges() error {
+ 	m := r.set.TelemetrySettings.MeterProvider.Meter("github.com/open-telemetry/opentelemetry-collector-contrib/processor/priorityprocessor/priorityarenareceiver")
+ 	used, err := m.Int64ObservableGauge("otelcol_priorityarena_blocks_used",
+@@ -264,12 +272,18 @@ func (r *arenaReceiver) registerGauges() error {
+ 	if err != nil {
+ 		return err
+ 	}
++	lpLimit, err := m.Int64ObservableGauge("otelcol_priorityarena_lp_limit_blocks",
++		metric.WithDescription("Arena blocks in use up to which LP is admitted"))
++	if err != nil {
++		return err
++	}
+ 	s := r.store
+ 	r.gauges, err = m.RegisterCallback(func(_ context.Context, o metric.Observer) error {
+ 		o.ObserveInt64(used, int64(s.used.Load()))
+ 		o.ObserveInt64(queued, s.c.hpQueuedSpans.Load()+s.c.lpQueuedSpans.Load())
++		o.ObserveInt64(lpLimit, int64(s.lpLimit.Load()))
+ 		return nil
+-	}, used, queued)
++	}, used, queued, lpLimit)
+ 	return err
+ }
+ 
+@@ -311,9 +325,17 @@ func (r *arenaReceiver) logMetrics(name string) {
+ 		}
+ 		return zap.Skip()
+ 	}
++	ratio := zap.Skip()
++	if r.adapter != nil {
++		ratio = zap.Float64("size_ratio", r.adapter.ratioNow()) // NaN until the first window
++	}
+ 	r.set.Logger.Info(name,
+ 		zap.Int64("hp_admitted", c.hpAdmitted.Load()),
+ 		zap.Int64("lp_admitted", c.lpAdmitted.Load()),
++		zap.Int64("hp_admitted_bytes", c.hpAdmittedB.Load()),
++		zap.Int64("lp_admitted_bytes", c.lpAdmittedB.Load()),
++		zap.Int64("hp_admitted_blocks", c.hpAdmittedBlk.Load()),
++		zap.Int64("lp_admitted_blocks", c.lpAdmittedBlk.Load()),
+ 		zap.Int64("hp_refused", c.hpRefused.Load()),
+ 		zap.Int64("lp_refused", c.lpRefused.Load()),
+ 		zap.Int64("hp_refused_requests_predecode", c.hpRefusedReq.Load()),
+@@ -337,6 +359,9 @@ func (r *arenaReceiver) logMetrics(name string) {
+ 		zap.Int32("blocks_used", s.used.Load()),
+ 		zap.Int32("blocks_used_max", s.usedMax.Load()),
+ 		zap.Int32("blocks_total", s.a.nblocks),
++		zap.Int32("lp_used_blocks", s.lpUsedA.Load()),
++		zap.Int32("lp_limit_blocks", s.lpLimit.Load()),
++		ratio,
+ 		zap.Int("block_bytes", s.a.blockSize),
+ 		rt(0), rt(1), rt(2), rt(3), rt(4))
+ }
+diff --git a/processor/priorityprocessor/priorityarenareceiver/sizing.go b/processor/priorityprocessor/priorityarenareceiver/sizing.go
+index b0b131403c..e90b0a94e0 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/sizing.go
++++ b/processor/priorityprocessor/priorityarenareceiver/sizing.go
+@@ -18,19 +18,34 @@ import (
+ 	"go.uber.org/zap"
+ )
+ 
+-// sizing returns the arena's size in bytes and the share of it LP may fill, in percent.
+-func (c *Config) sizing(limit func() (uint64, error), logger *zap.Logger) (int, float64, error) {
++// memoryLimit reads the container's memory limit; tests replace it.
++var memoryLimit = containerMemoryLimit
++
++// arenaSizing is the arena's size and how much of it LP may use, in percent of it.
++type arenaSizing struct {
++	bytes   int
++	lpPct   float64 // the LP limit: blocks in use, of either class, up to which LP is admitted (adaptive: at start)
++	bandPct float64 // adaptive: the checkpoint band at a size ratio of 1 or less (the reserve); 0 for a fixed limit
++}
++
++// sizing returns the arena's size, the LP limit and the checkpoint reserve.
++func (c *Config) sizing(limit func() (uint64, error), logger *zap.Logger) (arenaSizing, error) {
+ 	if c.MemoryPercentage == 0 {
+-		return c.MemoryMiB << 20, float64(c.LPLimitPercentage), nil
++		return arenaSizing{bytes: c.MemoryMiB << 20, lpPct: float64(c.LPLimitPercentage)}, nil
+ 	}
+ 	total, err := limit()
+ 	if err != nil {
+-		return 0, 0, fmt.Errorf("memory_percentage needs the container's memory limit: %w", err)
++		return arenaSizing{}, fmt.Errorf("memory_percentage needs the container's memory limit: %w", err)
+ 	}
+ 	size := int(total * uint64(c.MemoryPercentage) / 100)
+-	lpPct := 100.0
++	pct := func(p int) float64 { return 100 * float64(p) / float64(c.MemoryPercentage) }
++	sz := arenaSizing{bytes: size, lpPct: 100}
++	if c.CheckpointReservePercentage != 0 {
++		sz.bandPct = pct(c.CheckpointReservePercentage)
++		sz.lpPct = 100 - sz.bandPct
++	}
+ 	if c.LPPercentage != 0 {
+-		lpPct = 100 * float64(c.LPPercentage) / float64(c.MemoryPercentage)
++		sz.lpPct = pct(c.LPPercentage)
+ 	}
+ 	rest := int64(total) - int64(size)
+ 	if gml := debug.SetMemoryLimit(-1); gml != math.MaxInt64 && gml > rest {
+@@ -39,8 +54,9 @@ func (c *Config) sizing(limit func() (uint64, error), logger *zap.Logger) (int,
+ 	}
+ 	logger.Info("priorityarena sized from the container's memory limit",
+ 		zap.Uint64("container_limit_bytes", total), zap.Int("memory_percentage", c.MemoryPercentage),
+-		zap.Int("lp_percentage", c.LPPercentage), zap.Int("arena_bytes", size))
+-	return size, lpPct, nil
++		zap.Int("lp_percentage", c.LPPercentage), zap.Int("checkpoint_reserve_percentage", c.CheckpointReservePercentage),
++		zap.Int("arena_bytes", size))
++	return sz, nil
+ }
+ 
+ // containerMemoryLimit is the cgroup (v2, then v1) memory limit of this process.
+diff --git a/processor/priorityprocessor/priorityarenareceiver/store.go b/processor/priorityprocessor/priorityarenareceiver/store.go
+index 59357f1273..55adefce27 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/store.go
++++ b/processor/priorityprocessor/priorityarenareceiver/store.go
+@@ -7,7 +7,8 @@ package priorityarenareceiver // import "github.com/open-telemetry/opentelemetry
+ // two FIFOs: checkpoints (HP) and the rest (LP). Admission is decided per request on exact
+ // block counts:
+ //
+-//   - LP is admitted while the blocks in use stay within the LP limit.
++//   - LP is admitted while the blocks in use, of either class, stay within the LP limit. It is
++//     fixed (lp_percentage), or moved with the checkpoint/LP span size ratio (adapt.go).
+ //   - HP is admitted if there are free blocks; otherwise the newest queued LP is evicted until
+ //     there are. HP is refused only when no queued LP is left to evict.
+ //
+@@ -68,7 +69,8 @@ type store struct {
+ 	owner   []int32        // per block: the entry it belongs to
+ 	slots   []int32        // free entry slots
+ 	hp, lp  fifo
+-	lpLimit int32 // blocks in use up to which LP is admitted
++	lpLimit atomic.Int32 // blocks in use, of either class, up to which LP is admitted
++	lpUsed  int32        // blocks LP entries hold (being filled, queued, in flight or dead), for the metrics
+ 	start   time.Time
+ 
+ 	flights     []*flight  // sends holding LP, oldest first
+@@ -80,6 +82,7 @@ type store struct {
+ 
+ 	// read without the lock by the pre-decode check and the metrics line
+ 	used        atomic.Int32
++	lpUsedA     atomic.Int32 // lpUsed
+ 	lpQueuedBlk atomic.Int32
+ 	lpFlightA   atomic.Int32 // lpFlightBlk
+ 	usedMax     atomic.Int32
+@@ -102,15 +105,18 @@ type counters struct {
+ 	sends, sendErrors              atomic.Int64 // forward RPCs / pipeline batches
+ 	hpQueuedSpans, lpQueuedSpans   atomic.Int64
+ 	hpQueuedBlocks, lpQueuedBlocks atomic.Int64
++	hpAdmittedBlk, lpAdmittedBlk   atomic.Int64 // blocks of admitted requests
++	hpAdmittedB, lpAdmittedB       atomic.Int64 // bytes of admitted requests
+ }
+ 
++// newStore makes a store whose LP limit is lpLimitPct percent of the arena.
+ func newStore(a *arena, lpLimitPct float64) *store {
+ 	n := a.nblocks
+ 	s := &store{
+ 		a: a, entries: make([]entry, n), lent: make([]atomic.Int32, n), owner: make([]int32, n),
+-		slots: make([]int32, n), lpLimit: int32(float64(n) * lpLimitPct / 100),
+-		start: time.Now(), wake: make(chan struct{}, 1),
++		slots: make([]int32, n), start: time.Now(), wake: make(chan struct{}, 1),
+ 	}
++	s.lpLimit.Store(int32(float64(n) * lpLimitPct / 100))
+ 	for i := range s.slots {
+ 		s.slots[i] = n - 1 - int32(i)
+ 	}
+@@ -139,7 +145,9 @@ func (s *store) notify() {
+ }
+ 
+ // refuseLPEarly and refuseHPEarly are the pre-decode checks, from the gauges alone.
+-func (s *store) refuseLPEarly() bool { return s.used.Load() >= s.lpLimit }
++func (s *store) refuseLPEarly() bool {
++	return s.used.Load() >= s.lpLimit.Load()
++}
+ 
+ func (s *store) refuseHPEarly() bool {
+ 	return s.used.Load() >= s.a.nblocks && s.lpQueuedBlk.Load() == 0 && s.lpFlightA.Load() == 0
+@@ -157,7 +165,7 @@ func (s *store) reserve(hp bool, size, spans int) (id, head int32, code codes.Co
+ 	defer s.mu.Unlock()
+ 	used := s.a.nblocks - s.a.free
+ 	if !hp {
+-		if used+need > s.lpLimit {
++		if used+need > s.lpLimit.Load() {
+ 			s.refused(false, spans)
+ 			return noEntry, noBlock, codes.ResourceExhausted, "priorityarena: LP limit reached"
+ 		}
+@@ -175,6 +183,9 @@ func (s *store) reserve(hp bool, size, spans int) (id, head int32, code codes.Co
+ 	id = s.slots[len(s.slots)-1]
+ 	s.slots = s.slots[:len(s.slots)-1]
+ 	head = s.a.alloc(need)
++	if !hp {
++		s.lpUsed += need
++	}
+ 	for blk := head; blk != noBlock; blk = s.a.next[blk] {
+ 		s.owner[blk] = id
+ 	}
+@@ -200,9 +211,13 @@ func (s *store) commit(id int32) {
+ 	if e.hp {
+ 		s.pushBack(&s.hp, id)
+ 		s.c.hpAdmitted.Add(int64(e.spans))
++		s.c.hpAdmittedBlk.Add(int64(e.nblocks))
++		s.c.hpAdmittedB.Add(int64(e.size))
+ 	} else {
+ 		s.pushBack(&s.lp, id)
+ 		s.c.lpAdmitted.Add(int64(e.spans))
++		s.c.lpAdmittedBlk.Add(int64(e.nblocks))
++		s.c.lpAdmittedB.Add(int64(e.size))
+ 	}
+ 	s.mu.Unlock()
+ 	s.notify()
+@@ -276,6 +291,9 @@ func (s *store) drop(id int32) {
+ func (s *store) free(id int32) {
+ 	e := &s.entries[id]
+ 	s.a.release(e.head, e.nblocks)
++	if !e.hp {
++		s.lpUsed -= e.nblocks
++	}
+ 	*e = entry{prev: noEntry, next: noEntry}
+ 	s.slots = append(s.slots, id)
+ 	s.setUsed()
+@@ -285,6 +303,7 @@ func (s *store) free(id int32) {
+ func (s *store) setUsed() {
+ 	used := s.a.nblocks - s.a.free
+ 	s.used.Store(used)
++	s.lpUsedA.Store(s.lpUsed)
+ 	if used > s.usedMax.Load() {
+ 		s.usedMax.Store(used)
+ 	}
+@@ -607,13 +626,16 @@ func (s *store) check() error {
+ 	if nfree != s.a.free {
+ 		return fmt.Errorf("free list holds %d blocks, counter says %d", nfree, s.a.free)
+ 	}
+-	live := int32(0)
++	live, lpUsed := int32(0), int32(0)
+ 	for id := range s.entries {
+ 		e := &s.entries[id]
+ 		if e.state == entryFree {
+ 			continue
+ 		}
+ 		live++
++		if !e.hp {
++			lpUsed += e.nblocks
++		}
+ 		n := int32(0)
+ 		for blk := e.head; blk != noBlock; blk = s.a.next[blk] {
+ 			if seen[blk] {
+@@ -634,6 +656,9 @@ func (s *store) check() error {
+ 			return fmt.Errorf("block %d leaked", blk)
+ 		}
+ 	}
++	if lpUsed != s.lpUsed {
++		return fmt.Errorf("LP entries hold %d blocks, counter says %d", lpUsed, s.lpUsed)
++	}
+ 	if int(live)+len(s.slots) != len(s.entries) {
+ 		return fmt.Errorf("%d live entries and %d free slots, %d slots in all", live, len(s.slots), len(s.entries))
+ 	}
+diff --git a/processor/priorityprocessor/priorityarenareceiver/store_test.go b/processor/priorityprocessor/priorityarenareceiver/store_test.go
+index 71a4265be4..3f0703fd90 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/store_test.go
++++ b/processor/priorityprocessor/priorityarenareceiver/store_test.go
+@@ -245,6 +245,9 @@ func TestStoreRandom(t *testing.T) {
+ 		held     []mem.BufferSlice
+ 	)
+ 	for step := 0; step < 20000; step++ {
++		if step%500 == 0 { // the adaptive LP limit moving under load
++			s.lpLimit.Store(int32(r.Intn(64) + 1))
++		}
+ 		switch op := r.Intn(10); {
+ 		case op < 5:
+ 			hp := r.Intn(3) == 0
+@@ -262,6 +265,9 @@ func TestStoreRandom(t *testing.T) {
+ 			if hp && code != codes.OK {
+ 				require.Less(t, room, int32(blocks), "checkpoint refused though free and queued LP blocks covered it")
+ 			}
++			if !hp && code == codes.OK {
++				require.LessOrEqual(t, s.used.Load(), s.lpLimit.Load(), "LP admitted over its limit")
++			}
+ 		case op < 7:
+ 			var b batch
+ 			if ok, _ := s.take(&b, takeLimits{maxSpans: r.Intn(8) + 1, maxBytes: 1 << 30}); ok {
+@@ -318,15 +324,16 @@ func TestSizingFromContainerLimit(t *testing.T) {
+ 	c := createDefaultConfig().(*Config)
+ 	c.MemoryPercentage, c.LPPercentage = 70, 50
+ 	require.NoError(t, c.Validate())
+-	size, lpPct, err := c.sizing(func() (uint64, error) { return 256 << 20, nil }, zap.NewNop())
++	sz, err := c.sizing(func() (uint64, error) { return 256 << 20, nil }, zap.NewNop())
+ 	require.NoError(t, err)
+-	require.Equal(t, int(256<<20)*70/100, size)
+-	require.InDelta(t, 100*50.0/70, lpPct, 1e-9)
+-	a, err := newArena(size, testBlock, false)
++	require.Equal(t, int(256<<20)*70/100, sz.bytes)
++	require.InDelta(t, 100*50.0/70, sz.lpPct, 1e-9)
++	require.Zero(t, sz.bandPct)
++	a, err := newArena(sz.bytes, testBlock, false)
+ 	require.NoError(t, err)
+-	s := newStore(a, lpPct)
++	s := newStore(a, sz.lpPct)
+ 	// LP stops at 50 % of the container, checkpoints at 70 %
+-	require.InDelta(t, float64(256<<20)/2, float64(s.lpLimit)*testBlock, testBlock)
++	require.InDelta(t, float64(256<<20)/2, float64(s.lpLimit.Load())*testBlock, testBlock)
+ 	require.InDelta(t, float64(256<<20)*0.7, float64(s.a.nblocks)*testBlock, testBlock)
+ 
+ 	c.LPPercentage = 80
+diff --git a/processor/priorityprocessor/priorityarenareceiver/adapt.go b/processor/priorityprocessor/priorityarenareceiver/adapt.go
+new file mode 100644
+index 0000000000..0303fa03ce
+--- /dev/null
++++ b/processor/priorityprocessor/priorityarenareceiver/adapt.go
+@@ -0,0 +1,110 @@
++// Copyright The OpenTelemetry Authors
++// SPDX-License-Identifier: Apache-2.0
++
++package priorityarenareceiver // import "github.com/open-telemetry/opentelemetry-collector-contrib/processor/priorityprocessor/priorityarenareceiver"
++
++// Tomislav-RetCtx: the adaptive LP limit (checkpoint_reserve_percentage; user 2026-11-20: sized by the ratio between
++// the sizes of checkpoint and LP spans). The top of the arena, the band, is for checkpoints alone: LP is refused once
++// the blocks in use, of either class, reach its lower edge. The band is the configured reserve scaled by the size
++// ratio r = checkpoint bytes per span / LP bytes per span, and never smaller than the reserve: reserve x max(1, r).
++// It then holds about as many checkpoint spans as the reserve would hold LP spans, so LP refused at the limit and
++// checkpoints admitted into the band trade about span for span. Once the band is full, checkpoints evict LP as with
++// a fixed limit.
++//
++// Spans and bytes are those of the requests admitted over the last size_window seconds that admitted something.
++// Refusals do not bias a size per span, so seconds with refusals count too. Moving the limit evicts nothing: LP
++// above a lowered limit drains, and only new LP is refused.
++
++import (
++	"context"
++	"math"
++	"sync/atomic"
++	"time"
++
++	"go.uber.org/zap"
++)
++
++// adaptStep is the period at which the adapter reads the counters; tests shorten it.
++var adaptStep = time.Second
++
++type lpAdapter struct {
++	s      *store
++	band   float64 // the reserve, in blocks: the band at a size ratio of 1 or less
++	logger *zap.Logger
++
++	// spans and bytes admitted per step and class, over the last len(win) steps that admitted something
++	win    []sizeStep
++	next   int
++	filled int
++	sum    sizeStep
++	last   sizeStep
++
++	ratio atomic.Uint64 // float64 bits of the size ratio in force; NaN until known
++}
++
++type sizeStep struct{ hpSpans, hpBytes, lpSpans, lpBytes int64 }
++
++func (a sizeStep) minus(b sizeStep) sizeStep {
++	return sizeStep{a.hpSpans - b.hpSpans, a.hpBytes - b.hpBytes, a.lpSpans - b.lpSpans, a.lpBytes - b.lpBytes}
++}
++
++func (a sizeStep) plus(b sizeStep) sizeStep {
++	return sizeStep{a.hpSpans + b.hpSpans, a.hpBytes + b.hpBytes, a.lpSpans + b.lpSpans, a.lpBytes + b.lpBytes}
++}
++
++func (s *store) sizeReading() sizeStep {
++	c := &s.c
++	return sizeStep{c.hpAdmitted.Load(), c.hpAdmittedB.Load(), c.lpAdmitted.Load(), c.lpAdmittedB.Load()}
++}
++
++// newLPAdapter keeps band blocks (the reserve) for checkpoints at a size ratio of 1 and averages the sizes over window
++// steps. The store's LP limit stays as it is until window steps have admitted spans of both classes.
++func newLPAdapter(s *store, band float64, window int, logger *zap.Logger) *lpAdapter {
++	a := &lpAdapter{s: s, band: band, logger: logger, win: make([]sizeStep, window), last: s.sizeReading()}
++	a.ratio.Store(math.Float64bits(math.NaN()))
++	return a
++}
++
++func (a *lpAdapter) run(ctx context.Context) {
++	t := time.NewTicker(adaptStep)
++	defer t.Stop()
++	for {
++		select {
++		case <-ctx.Done():
++			return
++		case <-t.C:
++			a.step()
++		}
++	}
++}
++
++// step takes in the spans and bytes admitted since the last step and sets the LP limit.
++func (a *lpAdapter) step() {
++	now := a.s.sizeReading()
++	d := now.minus(a.last)
++	a.last = now
++	if d.hpSpans+d.lpSpans == 0 {
++		return
++	}
++	a.sum = a.sum.plus(d).minus(a.win[a.next])
++	a.win[a.next] = d
++	a.next = (a.next + 1) % len(a.win)
++	if a.filled < len(a.win) {
++		a.filled++
++	}
++	if a.filled < len(a.win) || a.sum.hpSpans == 0 || a.sum.lpSpans == 0 {
++		return
++	}
++	r := (float64(a.sum.hpBytes) / float64(a.sum.hpSpans)) / (float64(a.sum.lpBytes) / float64(a.sum.lpSpans))
++	limit := int32(max(0, float64(a.s.a.nblocks)-a.band*max(1, r)))
++	if math.IsNaN(a.ratioNow()) {
++		a.logger.Info("priorityarena LP limit now follows the checkpoint/LP span size ratio",
++			zap.Float64("size_ratio", r), zap.Int32("lp_limit_blocks", limit),
++			zap.Int32("lp_limit_blocks_before", a.s.lpLimit.Load()))
++	}
++	a.ratio.Store(math.Float64bits(r))
++	a.s.lpLimit.Store(limit)
++}
++
++// ratioNow is the size ratio the LP limit was last set from, or NaN before the first window.
++func (a *lpAdapter) ratioNow() float64 { return math.Float64frombits(a.ratio.Load()) }
+diff --git a/processor/priorityprocessor/priorityarenareceiver/adapt_test.go b/processor/priorityprocessor/priorityarenareceiver/adapt_test.go
+new file mode 100644
+index 0000000000..3b4fb0dcd0
+--- /dev/null
++++ b/processor/priorityprocessor/priorityarenareceiver/adapt_test.go
+@@ -0,0 +1,219 @@
++// Copyright The OpenTelemetry Authors
++// SPDX-License-Identifier: Apache-2.0
++
++package priorityarenareceiver
++
++import (
++	"context"
++	"math"
++	"testing"
++	"time"
++
++	"github.com/stretchr/testify/require"
++	"go.opentelemetry.io/collector/consumer/consumertest"
++	"go.opentelemetry.io/collector/pdata/ptrace"
++	"go.uber.org/zap"
++	"google.golang.org/grpc/codes"
++)
++
++// admitted counts spans and bytes as admitted, as commit does.
++func admitted(s *store, hpSpans, hpBytes, lpSpans, lpBytes int64) {
++	s.c.hpAdmitted.Add(hpSpans)
++	s.c.hpAdmittedB.Add(hpBytes)
++	s.c.lpAdmitted.Add(lpSpans)
++	s.c.lpAdmittedB.Add(lpBytes)
++}
++
++func TestLPLimitFollowsSizeRatio(t *testing.T) {
++	s := testStore(t, 100, 50) // LP at 50 blocks until the ratio is known
++	a := newLPAdapter(s, 10, 3, zap.NewNop())
++
++	a.step() // nothing admitted: nothing learnt
++	require.Equal(t, int32(50), s.lpLimit.Load())
++	require.True(t, math.IsNaN(a.ratioNow()))
++	for i := 0; i < 2; i++ {
++		admitted(s, 10, 1500, 20, 2000) // checkpoints 150 bytes per span, LP 100
++		a.step()
++	}
++	require.Equal(t, int32(50), s.lpLimit.Load(), "the window is not full yet")
++	admitted(s, 10, 1500, 20, 2000)
++	a.step()
++	require.Equal(t, 1.5, a.ratioNow())
++	require.Equal(t, int32(85), s.lpLimit.Load(), "a band of 10 x 1.5 blocks")
++
++	// Refusals do not stop it: sizes per span are not biased by them.
++	s.c.lpRefusedReq.Add(5)
++	for i := 0; i < 3; i++ {
++		admitted(s, 10, 2000, 20, 2000)
++		a.step()
++	}
++	require.Equal(t, 2.0, a.ratioNow())
++	require.Equal(t, int32(80), s.lpLimit.Load())
++
++	// Checkpoints smaller than LP: the band stays at the reserve.
++	for i := 0; i < 3; i++ {
++		admitted(s, 10, 800, 20, 2000)
++		a.step()
++	}
++	require.InDelta(t, 0.8, a.ratioNow(), 1e-12)
++	require.Equal(t, int32(90), s.lpLimit.Load())
++
++	// A window without checkpoints has no ratio: the limit stays.
++	for i := 0; i < 3; i++ {
++		admitted(s, 0, 0, 20, 2000)
++		a.step()
++	}
++	require.Equal(t, int32(90), s.lpLimit.Load())
++}
++
++func TestLoweredLPLimitEvictsNothing(t *testing.T) {
++	s := testStore(t, 10, 90)
++	for i := 0; i < 6; i++ {
++		_, code := put(t, s, false, 1)
++		require.Equal(t, codes.OK, code)
++	}
++	s.lpLimit.Store(3)
++	require.Len(t, queued(s, &s.lp), 6, "LP above the new limit stays")
++	_, code := put(t, s, false, 1)
++	require.Equal(t, codes.ResourceExhausted, code, "new LP is refused")
++	require.True(t, s.refuseLPEarly())
++	_, code = put(t, s, true, 4)
++	require.Equal(t, codes.OK, code)
++	require.Zero(t, s.c.hpByEviction.Load())
++	require.Zero(t, s.c.lpEvicted.Load())
++}
++
++// sizedStore is a 100-block store whose adapter has learnt a size ratio of 1.5 with a reserve of 10 blocks: LP is
++// refused from 85 blocks in use.
++func sizedStore(t *testing.T) *store {
++	s := testStore(t, 100, 50)
++	a := newLPAdapter(s, 10, 1, zap.NewNop())
++	admitted(s, 10, 1500, 20, 2000)
++	a.step()
++	require.Equal(t, int32(85), s.lpLimit.Load())
++	return s
++}
++
++// A downstream that still takes checkpoints leaves only LP queued: LP gets all of the arena below the band.
++func TestLPAloneFillsToTheBand(t *testing.T) {
++	s := sizedStore(t)
++	lp := 0
++	for {
++		if _, code := put(t, s, false, 1); code != codes.OK {
++			break
++		}
++		lp++
++	}
++	require.Equal(t, 85, lp)
++}
++
++// A downstream that takes nothing: LP stops at the band, the band takes checkpoints with no eviction, and only then do
++// checkpoints evict LP.
++func TestBandTakesCheckpointsAfterLPStops(t *testing.T) {
++	s := sizedStore(t)
++	hp, lp := 0, 0
++	for refused := false; !refused; {
++		_, code := put(t, s, true, 1)
++		require.Equal(t, codes.OK, code)
++		hp++
++		for i := 0; i < 3 && !refused; i++ {
++			if _, code := put(t, s, false, 1); code != codes.OK {
++				refused = true
++			} else {
++				lp++
++			}
++		}
++	}
++	require.Equal(t, 63, lp)
++	require.Equal(t, 22, hp)
++	require.Equal(t, int32(15), s.a.free, "the band is untouched")
++	for i := 0; i < 15; i++ {
++		_, code := put(t, s, true, 1)
++		require.Equal(t, codes.OK, code)
++	}
++	require.Zero(t, s.c.hpByEviction.Load(), "the band took them")
++	_, code := put(t, s, true, 1)
++	require.Equal(t, codes.OK, code)
++	require.Equal(t, int64(1), s.c.hpByEviction.Load(), "then checkpoints evict LP, as before")
++}
++
++func TestSizingAdaptive(t *testing.T) {
++	limit := func() (uint64, error) { return 256 << 20, nil }
++	c := createDefaultConfig().(*Config)
++	c.MemoryPercentage, c.CheckpointReservePercentage = 70, 10
++	require.NoError(t, c.Validate())
++	sz, err := c.sizing(limit, zap.NewNop())
++	require.NoError(t, err)
++	require.InDelta(t, 100*10.0/70, sz.bandPct, 1e-9)
++	require.InDelta(t, 100*60.0/70, sz.lpPct, 1e-9, "no lp_percentage: start at the reserve's edge")
++
++	c.LPPercentage = 40
++	require.NoError(t, c.Validate())
++	sz, err = c.sizing(limit, zap.NewNop())
++	require.NoError(t, err)
++	require.InDelta(t, 100*40.0/70, sz.lpPct, 1e-9)
++
++	for name, mutate := range map[string]func(*Config){
++		"lp_percentage in the reserve": func(c *Config) { c.LPPercentage = 65 },
++		"reserve the whole arena":      func(c *Config) { c.LPPercentage, c.CheckpointReservePercentage = 0, 70 },
++		"no memory_percentage":         func(c *Config) { c.LPPercentage, c.MemoryPercentage = 0, 0 },
++		"negative reserve":             func(c *Config) { c.LPPercentage, c.CheckpointReservePercentage = 0, -1 },
++		"no window":                    func(c *Config) { c.LPPercentage, c.SizeWindow = 0, 0 },
++	} {
++		c := createDefaultConfig().(*Config)
++		c.MemoryPercentage, c.CheckpointReservePercentage, c.LPPercentage = 70, 10, 40
++		mutate(c)
++		require.Error(t, c.Validate(), name)
++	}
++}
++
++// sizedRequest is a request of n spans whose bridge attribute has br bytes.
++func sizedRequest(t *testing.T, hp bool, n, br int) []byte {
++	td := ptrace.NewTraces()
++	rs := td.ResourceSpans().AppendEmpty()
++	rs.Resource().Attributes().PutBool("hp", hp)
++	ss := rs.ScopeSpans().AppendEmpty()
++	for i := 0; i < n; i++ {
++		sp := ss.Spans().AppendEmpty()
++		sp.SetName("op")
++		sp.Attributes().PutEmptyBytes("_br").FromRaw(make([]byte, br))
++	}
++	return marshal(t, td)
++}
++
++// Over gRPC: checkpoints with larger spans than LP, one checkpoint request for three LP ones. The band follows the size
++// ratio per span, whatever the share of checkpoints.
++func TestAdaptiveLPLimitOverGRPC(t *testing.T) {
++	oldLimit, oldStep := memoryLimit, adaptStep
++	memoryLimit = func() (uint64, error) { return 16 << 20, nil }
++	adaptStep = 10 * time.Millisecond
++	t.Cleanup(func() { memoryLimit, adaptStep = oldLimit, oldStep })
++
++	sink := new(consumertest.TracesSink)
++	gw := start(t, func(c *Config) {
++		c.MemoryPercentage, c.CheckpointReservePercentage, c.LPPercentage = 70, 10, 30
++		c.SizeWindow = 50 * time.Millisecond
++		c.Mmap = false
++	}, sink)
++	defer gw.Shutdown(context.Background())
++	s := gw.store
++	require.NotNil(t, gw.adapter)
++	require.Equal(t, int32(float64(s.a.nblocks)*30/70), s.lpLimit.Load(), "lp_percentage until the ratio is known")
++
++	c := dial(t, gw)
++	reqs := [2][]byte{sizedRequest(t, false, 10, 24), sizedRequest(t, true, 10, 200)}
++	want := float64(len(reqs[1])) / float64(len(reqs[0]))
++	sent := 0
++	for deadline := time.Now().Add(300 * time.Millisecond); time.Now().Before(deadline); sent++ {
++		hp, i := sent%4 == 0, 0
++		if hp {
++			i = 1
++		}
++		require.NoError(t, c.export(hp, reqs[i]))
++	}
++	require.Eventually(t, func() bool { return sink.SpanCount() == 10*sent }, 5*time.Second, 10*time.Millisecond)
++	time.Sleep(5 * adaptStep) // idle steps change nothing
++	require.InDelta(t, want, gw.adapter.ratioNow(), 1e-9)
++	band := float64(s.a.nblocks) * 10 / 70 * want
++	require.InDelta(t, float64(s.a.nblocks)-band, float64(s.lpLimit.Load()), 1)
++}

@@ -1,0 +1,2495 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: composepost-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: composepost-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: composepost-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: composepost-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: COMPOSEPOST_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: HOMETIMELINE_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: hometimeline-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: MEDIA_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: media-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: POST_STORAGE_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: post-storage-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: TEXT_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: text-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: UNIQUEID_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: uniqueid-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: USERTIMELINE_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: usertimeline-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: USER_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: user-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/composepost-service-sb-es-nwx20261120t101923z-ctr@sha256:5fcc284342ed29c8bc55cb69a49687ec826fd078ecf96c55b687f204d3956c25
+        name: composepost-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: composepost-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-1
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: composepost-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: composepost-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12346'
+    port: 12346
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: composepost-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: elasticsearch-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: elasticsearch-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: elasticsearch-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: elasticsearch-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - args:
+        - elasticsearch
+        - -Ediscovery.type=single-node
+        - -Expack.security.enabled=false
+        - -Ebootstrap.memory_lock=false
+        env:
+        - name: ES_JAVA_OPTS
+          value: -Xms16g -Xmx16g
+        - name: GOMAXPROCS
+          value: '26'
+        image: 10.10.1.1:30000/docker.elastic.co-elasticsearch-elasticsearch@sha256:d321fb8d67c248448429d648bdad056b787e65308b5274ee85faefbc2fb970fa
+        name: elasticsearch-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 9200
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 26000m
+          limits:
+            cpu: 26000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 9200
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: elasticsearch-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-9
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: elasticsearch-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: elasticsearch-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12347'
+    port: 12347
+    targetPort: 9200
+  - name: '9200'
+    port: 9200
+    targetPort: 9200
+  selector:
+    io.kompose.service: elasticsearch-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: hometimeline-cache-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: hometimeline-cache-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: hometimeline-cache-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: hometimeline-cache-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - image: 10.10.1.1:30000/redis@sha256:2cd53ad1fdc1b1866edc01e279f129342caf5fda57466f6adb57690dcc6aa38c
+        name: hometimeline-cache-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 6379
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 4000m
+          limits:
+            cpu: 4000m
+        env:
+        - name: GOMAXPROCS
+          value: '4'
+        readinessProbe:
+          tcpSocket: &id001
+            port: 6379
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: hometimeline-cache-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-2
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: hometimeline-cache-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: hometimeline-cache-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12348'
+    port: 12348
+    targetPort: 6379
+  - name: '6379'
+    port: 6379
+    targetPort: 6379
+  selector:
+    io.kompose.service: hometimeline-cache-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: hometimeline-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: hometimeline-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: hometimeline-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: hometimeline-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: HOMETIMELINE_CACHE_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: hometimeline-cache-sb-es-nwx20261120t101923z-ctr:6379
+        - name: HOMETIMELINE_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: POST_STORAGE_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: post-storage-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: SOCIALGRAPH_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: socialgraph-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/hometimeline-service-sb-es-nwx20261120t101923z-ctr@sha256:bdf49a8501893e1f27530d2a3966024f57667fa987a8ad7cf3a5e58716483c52
+        name: hometimeline-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: hometimeline-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-2
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: hometimeline-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: hometimeline-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12349'
+    port: 12349
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: hometimeline-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: jaeger-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: jaeger-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: jaeger-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: jaeger-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: ES_SERVER_URLS
+          value: http://elasticsearch-sb-es-nwx20261120t101923z-ctr:9200
+        - name: QUERY_MAX_CLOCK_SKEW_ADJUSTMENT
+          value: 1m
+        - name: SPAN_STORAGE_TYPE
+          value: elasticsearch
+        - name: COLLECTOR_OTLP_GRPC_MAX_MESSAGE_SIZE
+          value: '33554432'
+        - name: ES_BULK_WORKERS
+          value: '24'
+        - name: ES_BULK_SIZE
+          value: '10000000'
+        - name: ES_BULK_ACTIONS
+          value: '5000'
+        - name: ES_BULK_FLUSH_INTERVAL
+          value: 200ms
+        - name: COLLECTOR_QUEUE_SIZE
+          value: '10000'
+        - name: COLLECTOR_NUM_WORKERS
+          value: '100'
+        - name: GOMAXPROCS
+          value: '12'
+        - name: ES_TAGS_AS_FIELDS_ALL
+          value: 'true'
+        - name: ES_NUM_SHARDS
+          value: '12'
+        - name: ES_NUM_REPLICAS
+          value: '0'
+        image: 10.10.1.1:30000/jaegertracing-all-in-one@sha256:e9347fd587d49ea03e0542c0d7d3a423cbeda8de1513a8e262bc44c96bf5e8c9
+        name: jaeger-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 14268
+          protocol: TCP
+        - containerPort: 4317
+          protocol: TCP
+        - containerPort: 16686
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 12000m
+          limits:
+            cpu: 12000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 14268
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: jaeger-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-9
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: jaeger-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: jaeger-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12350'
+    port: 12350
+    targetPort: 14268
+  - name: '12351'
+    port: 12351
+    targetPort: 4317
+  - name: '12352'
+    port: 12352
+    targetPort: 16686
+  - name: '4317'
+    port: 4317
+    targetPort: 4317
+  - name: '14268'
+    port: 14268
+    targetPort: 14268
+  - name: '16686'
+    port: 16686
+    targetPort: 16686
+  selector:
+    io.kompose.service: jaeger-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: media-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: media-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: media-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: media-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: MEDIA_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/media-service-sb-es-nwx20261120t101923z-ctr@sha256:677884bad7f7cc307bba07f04a2ab1c5b7045526ff5dac074e7fb79954562306
+        name: media-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: media-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-6
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: media-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: media-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12353'
+    port: 12353
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: media-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: otelcol-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: otelcol-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  selector:
+    matchLabels:
+      io.kompose.service: otelcol-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: otelcol-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: JAEGER_SB_ES_NWX20261120T101923Z_OTLP_DIAL_ADDR
+          value: jaeger-sb-es-nwx20261120t101923z-ctr:4317
+        - name: GOMEMLIMIT
+          value: 3276MiB
+        - name: GOGC
+          value: '100'
+        image: 10.10.1.1:30000/otelcontribcol@sha256:61d16da81047bcdfdae1bb27617baf187159d431da58f77343c790c5a556859a
+        name: otelcol-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 4317
+          protocol: TCP
+        - containerPort: 8080
+          protocol: TCP
+        resources:
+          requests:
+            cpu: '1'
+            memory: 4Gi
+          limits:
+            cpu: '1'
+            memory: 4Gi
+        args:
+        - --config=/etc/otelcol/nw/config.yaml
+        volumeMounts:
+        - name: nw-config
+          mountPath: /etc/otelcol/nw
+          readOnly: true
+        readinessProbe:
+          tcpSocket: &id001
+            port: 4317
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: otelcol-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      volumes:
+      - name: nw-config
+        configMap:
+          name: otelcol-sb-es-nwx20261120t101923z-config
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                - node-1
+                - node-2
+                - node-3
+                - node-4
+                - node-5
+                - node-6
+                - node-7
+                - node-8
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: otelcol-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: otelcol-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  internalTrafficPolicy: Local
+  ports:
+  - name: '12354'
+    port: 12354
+    targetPort: 4317
+  - name: '12355'
+    port: 12355
+    targetPort: 8080
+  - name: '4317'
+    port: 4317
+    targetPort: 4317
+  - name: '8080'
+    port: 8080
+    targetPort: 8080
+  selector:
+    io.kompose.service: otelcol-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: post-cache-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: post-cache-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: post-cache-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: post-cache-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - image: 10.10.1.1:30000/redis@sha256:2cd53ad1fdc1b1866edc01e279f129342caf5fda57466f6adb57690dcc6aa38c
+        name: post-cache-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 6379
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 4000m
+          limits:
+            cpu: 4000m
+        env:
+        - name: GOMAXPROCS
+          value: '4'
+        readinessProbe:
+          tcpSocket: &id001
+            port: 6379
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: post-cache-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-5
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: post-cache-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: post-cache-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12356'
+    port: 12356
+    targetPort: 6379
+  - name: '6379'
+    port: 6379
+    targetPort: 6379
+  selector:
+    io.kompose.service: post-cache-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: post-db-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: post-db-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: post-db-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: post-db-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - image: 10.10.1.1:30000/mongo@sha256:74a39603ca4a816e06f6dd6107657d97a4360ad65b016c2e607daba4036212a3
+        name: post-db-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 27017
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        env:
+        - name: GOMAXPROCS
+          value: '8'
+        readinessProbe:
+          tcpSocket: &id001
+            port: 27017
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: post-db-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-5
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: post-db-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: post-db-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12357'
+    port: 12357
+    targetPort: 27017
+  - name: '27017'
+    port: 27017
+    targetPort: 27017
+  selector:
+    io.kompose.service: post-db-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: post-storage-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: post-storage-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: post-storage-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: post-storage-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: POST_CACHE_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: post-cache-sb-es-nwx20261120t101923z-ctr:6379
+        - name: POST_DB_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: post-db-sb-es-nwx20261120t101923z-ctr:27017
+        - name: POST_STORAGE_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/post-storage-service-sb-es-nwx20261120t101923z-ctr@sha256:8651a6833f0a04882cb8bb46a044e69f42f3c3ecccd72b2f35191243db6125b8
+        name: post-storage-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: post-storage-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-5
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: post-storage-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: post-storage-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12358'
+    port: 12358
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: post-storage-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: social-cache-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: social-cache-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: social-cache-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: social-cache-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - image: 10.10.1.1:30000/redis@sha256:2cd53ad1fdc1b1866edc01e279f129342caf5fda57466f6adb57690dcc6aa38c
+        name: social-cache-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 6379
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 4000m
+          limits:
+            cpu: 4000m
+        env:
+        - name: GOMAXPROCS
+          value: '4'
+        readinessProbe:
+          tcpSocket: &id001
+            port: 6379
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: social-cache-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-4
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: social-cache-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: social-cache-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12359'
+    port: 12359
+    targetPort: 6379
+  - name: '6379'
+    port: 6379
+    targetPort: 6379
+  selector:
+    io.kompose.service: social-cache-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: social-db-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: social-db-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: social-db-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: social-db-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - image: 10.10.1.1:30000/mongo@sha256:74a39603ca4a816e06f6dd6107657d97a4360ad65b016c2e607daba4036212a3
+        name: social-db-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 27017
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 16000m
+          limits:
+            cpu: 16000m
+        env:
+        - name: GOMAXPROCS
+          value: '16'
+        readinessProbe:
+          tcpSocket: &id001
+            port: 27017
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: social-db-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-4
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: social-db-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: social-db-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12360'
+    port: 12360
+    targetPort: 27017
+  - name: '27017'
+    port: 27017
+    targetPort: 27017
+  selector:
+    io.kompose.service: social-db-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: socialgraph-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: socialgraph-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: socialgraph-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: socialgraph-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: SOCIALGRAPH_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: SOCIAL_CACHE_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: social-cache-sb-es-nwx20261120t101923z-ctr:6379
+        - name: SOCIAL_DB_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: social-db-sb-es-nwx20261120t101923z-ctr:27017
+        - name: USERID_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: userid-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/socialgraph-service-sb-es-nwx20261120t101923z-ctr@sha256:35579998f0e3658aa64d3e7e1e2f4766de0c96f6a8298873a4f89284cdfd964e
+        name: socialgraph-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: socialgraph-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-4
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: socialgraph-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: socialgraph-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12361'
+    port: 12361
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: socialgraph-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: text-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: text-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: text-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: text-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: TEXT_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: URLSHORTEN_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: urlshorten-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: USERMENTION_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: usermention-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/text-service-sb-es-nwx20261120t101923z-ctr@sha256:3e4774d7198602162ba55d903d07a31569af379ea992cbe21ae18180a4aa8f1f
+        name: text-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: text-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-4
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: text-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: text-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12362'
+    port: 12362
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: text-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: uniqueid-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: uniqueid-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: uniqueid-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: uniqueid-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: UNIQUEID_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/uniqueid-service-sb-es-nwx20261120t101923z-ctr@sha256:11dc52c4df8c2f6e6ee47e632784f26d60ff3b4a13fb84d90a8c8bb9a703d080
+        name: uniqueid-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: uniqueid-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-6
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: uniqueid-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: uniqueid-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12364'
+    port: 12364
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: uniqueid-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: urlshorten-db-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: urlshorten-db-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: urlshorten-db-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: urlshorten-db-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - image: 10.10.1.1:30000/mongo@sha256:74a39603ca4a816e06f6dd6107657d97a4360ad65b016c2e607daba4036212a3
+        name: urlshorten-db-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 27017
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        env:
+        - name: GOMAXPROCS
+          value: '8'
+        readinessProbe:
+          tcpSocket: &id001
+            port: 27017
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: urlshorten-db-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-2
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: urlshorten-db-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: urlshorten-db-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12365'
+    port: 12365
+    targetPort: 27017
+  - name: '27017'
+    port: 27017
+    targetPort: 27017
+  selector:
+    io.kompose.service: urlshorten-db-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: urlshorten-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: urlshorten-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: urlshorten-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: urlshorten-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: URLSHORTEN_DB_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: urlshorten-db-sb-es-nwx20261120t101923z-ctr:27017
+        - name: URLSHORTEN_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/urlshorten-service-sb-es-nwx20261120t101923z-ctr@sha256:82628caa1d22b3938735e927dcd3dde0b2c48b49b861b2f313c4153b8a1f21de
+        name: urlshorten-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: urlshorten-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-2
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: urlshorten-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: urlshorten-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12366'
+    port: 12366
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: urlshorten-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: user-cache-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: user-cache-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: user-cache-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: user-cache-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - image: 10.10.1.1:30000/redis@sha256:2cd53ad1fdc1b1866edc01e279f129342caf5fda57466f6adb57690dcc6aa38c
+        name: user-cache-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 6379
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 4000m
+          limits:
+            cpu: 4000m
+        env:
+        - name: GOMAXPROCS
+          value: '4'
+        readinessProbe:
+          tcpSocket: &id001
+            port: 6379
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: user-cache-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-8
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: user-cache-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: user-cache-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12367'
+    port: 12367
+    targetPort: 6379
+  - name: '6379'
+    port: 6379
+    targetPort: 6379
+  selector:
+    io.kompose.service: user-cache-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: user-db-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: user-db-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: user-db-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: user-db-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - image: 10.10.1.1:30000/mongo@sha256:74a39603ca4a816e06f6dd6107657d97a4360ad65b016c2e607daba4036212a3
+        name: user-db-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 27017
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        env:
+        - name: GOMAXPROCS
+          value: '8'
+        readinessProbe:
+          tcpSocket: &id001
+            port: 27017
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: user-db-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-8
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: user-db-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: user-db-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12368'
+    port: 12368
+    targetPort: 27017
+  - name: '27017'
+    port: 27017
+    targetPort: 27017
+  selector:
+    io.kompose.service: user-db-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: user-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: user-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: user-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: user-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: SOCIALGRAPH_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: socialgraph-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: USER_CACHE_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: user-cache-sb-es-nwx20261120t101923z-ctr:6379
+        - name: USER_DB_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: user-db-sb-es-nwx20261120t101923z-ctr:27017
+        - name: USER_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/user-service-sb-es-nwx20261120t101923z-ctr@sha256:362b75bfd3954ebfb3cb6c344268206c97a8ba2d1e0ce1a153f03263eb598646
+        name: user-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: user-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-8
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: user-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: user-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12369'
+    port: 12369
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: user-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: userid-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: userid-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: userid-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: userid-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: USERID_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: USER_CACHE_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: user-cache-sb-es-nwx20261120t101923z-ctr:6379
+        - name: USER_DB_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: user-db-sb-es-nwx20261120t101923z-ctr:27017
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/userid-service-sb-es-nwx20261120t101923z-ctr@sha256:429c971d3df0dbbfc983b71de300e2c869f390c69cef36196b8e295f62806656
+        name: userid-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: userid-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-1
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: userid-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: userid-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12370'
+    port: 12370
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: userid-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: usermention-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: usermention-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: usermention-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: usermention-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: USERMENTION_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: USER_CACHE_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: user-cache-sb-es-nwx20261120t101923z-ctr:6379
+        - name: USER_DB_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: user-db-sb-es-nwx20261120t101923z-ctr:27017
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/usermention-service-sb-es-nwx20261120t101923z-ctr@sha256:c2fdba60310d10e3db0ddedb3d7ca8ad7a4ff03ad349452e18e2adbdfbf822d7
+        name: usermention-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: usermention-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-3
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: usermention-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: usermention-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12371'
+    port: 12371
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: usermention-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: usertimeline-cache-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: usertimeline-cache-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: usertimeline-cache-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: usertimeline-cache-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - image: 10.10.1.1:30000/redis@sha256:2cd53ad1fdc1b1866edc01e279f129342caf5fda57466f6adb57690dcc6aa38c
+        name: usertimeline-cache-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 6379
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 4000m
+          limits:
+            cpu: 4000m
+        env:
+        - name: GOMAXPROCS
+          value: '4'
+        readinessProbe:
+          tcpSocket: &id001
+            port: 6379
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: usertimeline-cache-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-3
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: usertimeline-cache-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: usertimeline-cache-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12372'
+    port: 12372
+    targetPort: 6379
+  - name: '6379'
+    port: 6379
+    targetPort: 6379
+  selector:
+    io.kompose.service: usertimeline-cache-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: usertimeline-db-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: usertimeline-db-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: usertimeline-db-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: usertimeline-db-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - image: 10.10.1.1:30000/mongo@sha256:74a39603ca4a816e06f6dd6107657d97a4360ad65b016c2e607daba4036212a3
+        name: usertimeline-db-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 27017
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 16000m
+          limits:
+            cpu: 16000m
+        env:
+        - name: GOMAXPROCS
+          value: '16'
+        readinessProbe:
+          tcpSocket: &id001
+            port: 27017
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: usertimeline-db-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-3
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: usertimeline-db-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: usertimeline-db-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12373'
+    port: 12373
+    targetPort: 27017
+  - name: '27017'
+    port: 27017
+    targetPort: 27017
+  selector:
+    io.kompose.service: usertimeline-db-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: usertimeline-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: usertimeline-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: usertimeline-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: usertimeline-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: POST_STORAGE_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: post-storage-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: USERTIMELINE_CACHE_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: usertimeline-cache-sb-es-nwx20261120t101923z-ctr:6379
+        - name: USERTIMELINE_DB_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: usertimeline-db-sb-es-nwx20261120t101923z-ctr:27017
+        - name: USERTIMELINE_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR
+          value: 0.0.0.0:12345
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/usertimeline-service-sb-es-nwx20261120t101923z-ctr@sha256:713d7634a6141400d6a73fa953e7b63a15c3716a51d122fd54e97ae4b7ef5045
+        name: usertimeline-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 12345
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 12345
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: usertimeline-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-3
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: usertimeline-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: usertimeline-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12374'
+    port: 12374
+    targetPort: 12345
+  - name: '12345'
+    port: 12345
+    targetPort: 12345
+  selector:
+    io.kompose.service: usertimeline-service-sb-es-nwx20261120t101923z-ctr
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: wrk2api-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: wrk2api-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      io.kompose.service: wrk2api-service-sb-es-nwx20261120t101923z-ctr
+  template:
+    metadata:
+      annotations:
+        kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+        kompose.version: 1.38.0 (a8f5d1cbd)
+      labels:
+        io.kompose.service: wrk2api-service-sb-es-nwx20261120t101923z-ctr
+        retctx-e2e: sb-es-nwx20261120t101923z
+    spec:
+      containers:
+      - env:
+        - name: BRIDGE_KIND
+          value: sb
+        - name: COMPOSEPOST_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: composepost-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: GC_INTERVAL_SEC
+          value: '0'
+        - name: GOGC
+          value: '100'
+        - name: HOMETIMELINE_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: hometimeline-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: OTELCOL_SB_ES_NWX20261120T101923Z_DIAL_ADDR
+          value: otelcol-sb-es-nwx20261120t101923z-ctr:4317
+        - name: SOCIALGRAPH_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: socialgraph-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: USERTIMELINE_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: usertimeline-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: USER_SERVICE_SB_ES_NWX20261120T101923Z_GRPC_DIAL_ADDR
+          value: user-service-sb-es-nwx20261120t101923z-ctr:12345
+        - name: WRK2API_SERVICE_SB_ES_NWX20261120T101923Z_HTTP_BIND_ADDR
+          value: 0.0.0.0:2000
+        - name: OTLP_RETRY
+          value: 'off'
+        - name: OTEL_SAMPLE_RATIO
+          value: '1.0'
+        - name: GOMAXPROCS
+          value: '8'
+        - name: REVERSE_TRUSS
+          value: 'on'
+        - name: RT_LEAF_REJECT
+          value: '1'
+        - name: RT_ROOT
+          value: 'off'
+        - name: RT_SAMPLE
+          value: '10000'
+        image: 10.10.1.1:30000/wrk2api-service-sb-es-nwx20261120t101923z-ctr@sha256:270783eec45e9a2705c9bc456bbf721f321700f6bfda125be57d543ecb68e735
+        name: wrk2api-service-sb-es-nwx20261120t101923z-ctr
+        ports:
+        - containerPort: 2000
+          protocol: TCP
+        resources:
+          requests:
+            cpu: 8000m
+          limits:
+            cpu: 8000m
+        readinessProbe:
+          tcpSocket: &id001
+            port: 2000
+          periodSeconds: 5
+          failureThreshold: 3
+        startupProbe:
+          tcpSocket: *id001
+          periodSeconds: 5
+          failureThreshold: 60
+        imagePullPolicy: IfNotPresent
+      hostname: wrk2api-service-sb-es-nwx20261120t101923z-ctr
+      restartPolicy: Always
+      nodeSelector:
+        kubernetes.io/hostname: node-7
+  strategy:
+    type: Recreate
+---
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_nw_20261120t101923z/k8s
+    kompose.version: 1.38.0 (a8f5d1cbd)
+  labels:
+    io.kompose.service: wrk2api-service-sb-es-nwx20261120t101923z-ctr
+    retctx-e2e: sb-es-nwx20261120t101923z
+  name: wrk2api-service-sb-es-nwx20261120t101923z-ctr
+  namespace: dsb-sn
+spec:
+  ports:
+  - name: '12375'
+    port: 12375
+    targetPort: 2000
+  - name: '2000'
+    port: 2000
+    targetPort: 2000
+    nodePort: 23229
+  selector:
+    io.kompose.service: wrk2api-service-sb-es-nwx20261120t101923z-ctr
+  type: NodePort
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: otelcol-sb-es-nwx20261120t101923z-config
+  namespace: dsb-sn
+  labels:
+    retctx-e2e: sb-es-nwx20261120t101923z
+data:
+  config.yaml: "receivers:\n  otlp:\n    protocols:\n      grpc:\n        endpoint:\
+    \ 0.0.0.0:4317\n        include_metadata: true\n  configdiscovery:\n    endpoint:\
+    \ :8080\n    config_map:\n      cpd_min: 2\n      cpd_max: 6\n      reverse_policy:\
+    \ inverse_depth\nprocessors:\n  batch:\n    send_batch_size: 8192\n    timeout:\
+    \ 200ms\nexporters:\n  otlp:\n    endpoint: jaeger-sb-es-nwx20261120t101923z-ctr:4317\n\
+    \    tls:\n      insecure: true\n    retry_on_failure:\n      enabled: true\n\
+    \      initial_interval: 5s\n      max_interval: 30s\n      max_elapsed_time:\
+    \ 0s\n    sending_queue:\n      enabled: true\n      num_consumers: 10\n     \
+    \ queue_size: 1000\n      block_on_overflow: false\n  debug/config:\n    verbosity:\
+    \ basic\nservice:\n  telemetry:\n    logs:\n      level: info\n    metrics:\n\
+    \      level: detailed\n      readers:\n      - pull:\n          exporter:\n \
+    \           prometheus:\n              host: 0.0.0.0\n              port: 8888\n\
+    \  pipelines:\n    traces:\n      receivers:\n      - otlp\n      processors:\n\
+    \      - batch\n      exporters:\n      - otlp\n    logs/configdiscovery:\n  \
+    \    receivers:\n      - configdiscovery\n      processors: []\n      exporters:\n\
+    \      - debug/config\n"

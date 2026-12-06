@@ -1,0 +1,45 @@
+2026-11-20T00:47:40.614722357Z Running urlshorten_service_pb_es_bdx20261119t235341z_ctr
+2026-11-20T00:47:40.614764288Z Required environment variables:
+2026-11-20T00:47:40.614773506Z   OTELCOL_PB_ES_BDX20261119T235341Z_DIAL_ADDR=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:40.614780836Z   URLSHORTEN_DB_PB_ES_BDX20261119T235341Z_DIAL_ADDR=urlshorten-db-pb-es-bdx20261119t235341z-ctr:27017
+2026-11-20T00:47:40.614787673Z   URLSHORTEN_SERVICE_PB_ES_BDX20261119T235341Z_GRPC_BIND_ADDR=0.0.0.0:12345
+2026-11-20T00:47:40.614908269Z urlshorten_service_pb_es_bdx20261119t235341z_ctr started urlshorten_service_pb_es_bdx20261119t235341z_proc
+2026-11-20T00:47:40.621332488Z 2026/11/20 00:47:40 INFO Running urlshorten_service_pb_es_bdx20261119t235341z_proc
+2026-11-20T00:47:40.621445978Z 2026/11/20 00:47:40 INFO otelcol_pb_es_bdx20261119t235341z.dial_addr = otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:40.621465346Z 2026/11/20 00:47:40 INFO urlshorten_db_pb_es_bdx20261119t235341z.dial_addr = urlshorten-db-pb-es-bdx20261119t235341z-ctr:27017
+2026-11-20T00:47:40.621476990Z 2026/11/20 00:47:40 INFO urlshorten_service_pb_es_bdx20261119t235341z.grpc.bind_addr = 0.0.0.0:12345
+2026-11-20T00:47:40.621606345Z 2026/11/20 00:47:40 INFO urlshorten_service_pb_es_bdx20261119t235341z_proc built urlshorten_service_pb_es_bdx20261119t235341z_proc.stdoutmetriccollector (*opentelemetry.StdoutMetricCollector)
+2026-11-20T00:47:40.621622376Z 2026/11/20 00:47:40 INFO urlshorten_service_pb_es_bdx20261119t235341z_proc built urlshorten_service_pb_es_bdx20261119t235341z_proc.logger (*slogger.SLogger)
+2026-11-20T00:47:40.621634862Z 2026/11/20 00:47:40 INFO urlshorten_service_pb_es_bdx20261119t235341z_proc built urlshorten_db_pb_es_bdx20261119t235341z.dial_addr (string) = urlshorten-db-pb-es-bdx20261119t235341z-ctr:27017
+2026-11-20T00:47:40.621706830Z 2026/11/20 00:47:40 INFO urlshorten_service_pb_es_bdx20261119t235341z_proc built urlshorten_db_pb_es_bdx20261119t235341z.client (*mongodb.MongoDB)
+2026-11-20T00:47:40.628249418Z 2026/11/20 00:47:40 snbounded: index url-shorten.url-shorten(shortened_url) unique=true ready
+2026-11-20T00:47:40.628278887Z 2026/11/20 00:47:40 INFO urlshorten_service_pb_es_bdx20261119t235341z_proc built urlshorten_service_pb_es_bdx20261119t235341z (*snbounded.UrlShortenServiceImpl)
+2026-11-20T00:47:40.628299736Z 2026/11/20 00:47:40 INFO urlshorten_service_pb_es_bdx20261119t235341z_proc built otelcol_pb_es_bdx20261119t235341z.dial_addr (string) = otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:40.628323432Z 2026/11/20 00:47:40 INFO 🔵 Creating new PathBridgeProcessor agentEndpoint=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:40.628339500Z 2026/11/20 00:47:40 INFO 🔵 Using endpoint endpoint=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:40.628422997Z 2026/11/20 00:47:40 INFO ✅ PathBridgeProcessor created successfully
+2026-11-20T00:47:40.628437644Z 2026/11/20 00:47:40 INFO 🔵 Ancestry mode configured mode="\x00"
+2026-11-20T00:47:40.628445816Z 2026/11/20 00:47:40 INFO 🔵 About to fetch full config
+2026-11-20T00:47:40.630343872Z 2026/11/20 00:47:40 INFO Config discovery successful attempt=1 waited=2ms config_keys=3
+2026-11-20T00:47:40.630381164Z 2026/11/20 00:47:40 INFO Fetched config JSON config="{\n  \"cpd_max\": 6,\n  \"cpd_min\": 2,\n  \"reverse_policy\": \"inverse_depth\"\n}"
+2026-11-20T00:47:40.630400737Z 2026/11/20 00:47:40 INFO Successfully discovered full config config_keys=3 checkpoint_distance=0 cpd_min=2 cpd_max=6 reverse_policy=inverse_depth reverse_probability=0 reverse_passthrough=false
+2026-11-20T00:47:40.630411153Z 2026/11/20 00:47:40 INFO 🟢 Successfully fetched full config config_keys=3
+2026-11-20T00:47:40.630418486Z 2026/11/20 00:47:40 INFO ✅ OTCollectorTracer initialized bridge_kind=pb addr=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:40.630464295Z 2026/11/20 00:47:40 INFO urlshorten_service_pb_es_bdx20261119t235341z_proc built otelcol_pb_es_bdx20261119t235341z.client (*otelcol.OTCollectorTracer)
+2026-11-20T00:47:40.632814723Z panic: tracing invariant broken: OT_BRIDGE is one of v, vanilla, pb, path, rc, cgpb, sb or empty (kind=pb_es_bd)
+2026-11-20T00:47:40.632835373Z 
+2026-11-20T00:47:40.632845837Z goroutine 1 [running]:
+2026-11-20T00:47:40.632857759Z github.com/blueprint-uservices/blueprint/runtime/core/backend.InvariantBroken({0xd51221, 0x3f}, {0x1791bf8fa98?, 0x194?, 0x16?})
+2026-11-20T00:47:40.632874516Z 	/src/runtime/core/backend/invariant.go:32 +0x8b
+2026-11-20T00:47:40.632892705Z github.com/blueprint-uservices/blueprint/runtime/plugins/opentelemetry/interceptors.variantFor({0xd1e242?, 0x1579b70?})
+2026-11-20T00:47:40.632902711Z 	/src/runtime/plugins/opentelemetry/interceptors/interceptors.go:125 +0x1ec
+2026-11-20T00:47:40.632920445Z github.com/blueprint-uservices/blueprint/runtime/plugins/opentelemetry/interceptors.NewServerInterceptor({0x16f1398?, 0x1791bf3cd20?}, {0x7fdf836512f8, 0x1791c01a4c8}, {0xd1e242, 0x8})
+2026-11-20T00:47:40.632933369Z 	/src/runtime/plugins/opentelemetry/interceptors/interceptors.go:68 +0x7d
+2026-11-20T00:47:40.632940713Z main.set_urlshorten_service_pb_es_bdx20261119t235341z_proc_Definitions.func5(0x1791bfbc690)
+2026-11-20T00:47:40.632947650Z 	/src/urlshorten_service_pb_es_bdx20261119t235341z_proc/urlshorten_service_pb_es_bdx20261119t235341z_proc.go:146 +0x92
+2026-11-20T00:47:40.632954534Z github.com/blueprint-uservices/blueprint/runtime/plugins/golang.(*Namespace).Get(0x1791bfbc690, {0xd5299b, 0x42}, {0x150f3f8, 0x1791c0065f0})
+2026-11-20T00:47:40.632961430Z 	/src/runtime/plugins/golang/namespace.go:456 +0x2d0
+2026-11-20T00:47:40.632980445Z github.com/blueprint-uservices/blueprint/runtime/plugins/golang.(*NamespaceBuilder).Build(0x1791becd020, {0x16f1328, 0x17ae0a0})
+2026-11-20T00:47:40.632994645Z 	/src/runtime/plugins/golang/namespace.go:240 +0x2d7
+2026-11-20T00:47:40.633002480Z main.main()
+2026-11-20T00:47:40.633009011Z 	/src/urlshorten_service_pb_es_bdx20261119t235341z_proc/main.go:64 +0xf8

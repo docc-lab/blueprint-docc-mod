@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 653, in <module>
+    campaign(root, args.mode, skip_smoke=args.skip_smoke)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 537, in campaign
+    run_wrk(directory / 'warmup-settle', 10, 10, seed, connections=plan['warmup_connections'],
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_e2e.py", line 288, in run_wrk
+    record.update(parse_wrk((directory / 'wrk.stdout').read_text()))
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_e2e.py", line 83, in parse_wrk
+    raise ValueError('incomplete wrk output: expected -r -L and full percentile spectrum')
+ValueError: incomplete wrk output: expected -r -L and full percentile spectrum

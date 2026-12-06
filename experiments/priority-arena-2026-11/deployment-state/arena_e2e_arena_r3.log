@@ -1,0 +1,13 @@
+18:20:20 campaign: snapshots off; workload compose; protocol ramp; collector 10.10.1.1:30000/otelcontribcol@sha256:013c6f48cd779018664ea15729eb2998e7a6a275e0f78132dec7314f46aa67e4; derive extra '--priority-arena'; runs pb:arena-r3
+18:20:20 reusing built source /users/tomislav/deployments/dsb-sn/retctx-snbd-nt-src-20261106T055932Z
+18:20:20 reusing built source /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261106T061038Z
+18:20:20 start pb (arena-r3)
+18:20:29 derived and fitted /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261117T182027Z
+18:20:29 run /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261117T182027Z
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 426, in deploy
+    check_sdk_discovery(case, directory)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 468, in check_sdk_discovery
+    states = sdk_states(namespace, variant)
+AssertionError: SDK configuration discovery still failing after 3 rounds: {'time': '2026-11-17T18:21:48.428551+00:00', 'services': {'composepost-service-pb-es-bdx20261106t061038z-ctr-7649d864g2w6m': 'failed', 'hometimeline-service-pb-es-bdx20261106t061038z-ctr-7b594d697ntn': 'failed', 'media-service-pb-es-bdx20261106t061038z-ctr-74c4c4f87f-h2d86': 'failed', 'post-storage-service-pb-es-bdx20261106t061038z-ctr-858c84fm6tvl': 'ok', 'socialgraph-service-pb-es-bdx20261106t061038z-ctr-796ff6cdc8m85': 'ok', 'text-service-pb-es-bdx20261106t061038z-ctr-5cf5997657-tvggp': 'ok', 'uniqueid-service-pb-es-bdx20261106t061038z-ctr-7ccd9dfd9f-mmx6l': 'ok', 'urlshorten-service-pb-es-bdx20261106t061038z-ctr-bbd879bb6gkd9p': 'ok', 'user-service-pb-es-bdx20261106t061038z-ctr-6cf54bbf84-9l6dc': 'ok', 'usermention-service-pb-es-bdx20261106t061038z-ctr-7c7db5bfln4ms': 'ok', 'usertimeline-service-pb-es-bdx20261106t061038z-ctr-54876c6brl5t': 'ok', 'wrk2api-service-pb-es-bdx20261106t061038z-ctr-5766d884f5-sfddh': 'ok'}, 'restarted': ['composepost-service-pb-es-bdx20261106t061038z-ctr', 'hometimeline-service-pb-es-bdx20261106t061038z-ctr', 'media-service-pb-es-bdx20261106t061038z-ctr']}
+18:22:33 RUN FAILED /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261117T182027Z (logs in /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261117T182027Z/failure-logs)
+18:22:33 CHAIN COMPLETE (failed runs: pb:/users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261117T182027Z)

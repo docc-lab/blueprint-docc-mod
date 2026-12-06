@@ -1,0 +1,8 @@
+05:50:20 prepare nt (nt) -> /users/tomislav/deployments/dsb-sn/retctx-snbd-nt-src-20261106T055020Z
+05:51:11 build nt
+  File "/users/tomislav/blueprint-perf/utils/prepare_dsb_sn_e2e.py", line 30, in command
+    return subprocess.run(list(map(str, argv)), check=True, **kwargs)
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['docker', 'build', '--progress=plain', '-t', '10.10.1.1:30000/post-storage-service-nt-es-bdx20261106t055020z-ctr:latest', '/users/tomislav/blueprint-perf/examples/dsb_sn/build_nt_bd_20261106t055020z/docker/post_storage_service_nt_es_bdx20261106t055020z_ctr']' returned non-zero exit status 1.
+05:54:47 CHAIN FAILED: build nt

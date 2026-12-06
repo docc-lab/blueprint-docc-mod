@@ -1,0 +1,37 @@
+Running userid_service_pb_es_nwx20261120t101923z_ctr
+Required environment variables:
+  OTELCOL_PB_ES_NWX20261120T101923Z_DIAL_ADDR=otelcol-pb-es-nwx20261120t101923z-ctr:4317
+  USER_CACHE_PB_ES_NWX20261120T101923Z_DIAL_ADDR=user-cache-pb-es-nwx20261120t101923z-ctr:6379
+  USER_DB_PB_ES_NWX20261120T101923Z_DIAL_ADDR=user-db-pb-es-nwx20261120t101923z-ctr:27017
+  USERID_SERVICE_PB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR=0.0.0.0:12345
+userid_service_pb_es_nwx20261120t101923z_ctr started userid_service_pb_es_nwx20261120t101923z_proc
+2026/11/20 11:09:16 INFO Running userid_service_pb_es_nwx20261120t101923z_proc
+2026/11/20 11:09:16 INFO otelcol_pb_es_nwx20261120t101923z.dial_addr = otelcol-pb-es-nwx20261120t101923z-ctr:4317
+2026/11/20 11:09:16 INFO user_cache_pb_es_nwx20261120t101923z.dial_addr = user-cache-pb-es-nwx20261120t101923z-ctr:6379
+2026/11/20 11:09:16 INFO user_db_pb_es_nwx20261120t101923z.dial_addr = user-db-pb-es-nwx20261120t101923z-ctr:27017
+2026/11/20 11:09:16 INFO userid_service_pb_es_nwx20261120t101923z.grpc.bind_addr = 0.0.0.0:12345
+2026/11/20 11:09:16 INFO userid_service_pb_es_nwx20261120t101923z_proc built userid_service_pb_es_nwx20261120t101923z_proc.stdoutmetriccollector (*opentelemetry.StdoutMetricCollector)
+2026/11/20 11:09:16 INFO userid_service_pb_es_nwx20261120t101923z_proc built userid_service_pb_es_nwx20261120t101923z_proc.logger (*slogger.SLogger)
+2026/11/20 11:09:16 INFO userid_service_pb_es_nwx20261120t101923z_proc built user_cache_pb_es_nwx20261120t101923z.dial_addr (string) = user-cache-pb-es-nwx20261120t101923z-ctr:6379
+[REDIS] Client created for user-cache-pb-es-nwx20261120t101923z-ctr:6379: PoolSize=30 (0 means default: 10*CPU), MinIdleConns=0, MaxRetries=3
+[REDIS] Pool stats for user-cache-pb-es-nwx20261120t101923z-ctr:6379: TotalConns=0, IdleConns=0, StaleConns=0, Hits=0, Misses=0
+2026/11/20 11:09:16 INFO userid_service_pb_es_nwx20261120t101923z_proc built user_cache_pb_es_nwx20261120t101923z.client (*redis.RedisCache)
+2026/11/20 11:09:16 INFO userid_service_pb_es_nwx20261120t101923z_proc built user_db_pb_es_nwx20261120t101923z.dial_addr (string) = user-db-pb-es-nwx20261120t101923z-ctr:27017
+[REDIS] Client created for user-cache-pb-es-nwx20261120t101923z-ctr:6379: PoolSize=30 (0 means default: 10*CPU), MinIdleConns=0, MaxRetries=3
+[REDIS] Pool stats for user-cache-pb-es-nwx20261120t101923z-ctr:6379: TotalConns=0, IdleConns=0, StaleConns=0, Hits=0, Misses=0
+2026/11/20 11:09:16 INFO userid_service_pb_es_nwx20261120t101923z_proc built user_db_pb_es_nwx20261120t101923z.client (*mongodb.MongoDB)
+2026/11/20 11:09:16 INFO userid_service_pb_es_nwx20261120t101923z_proc built userid_service_pb_es_nwx20261120t101923z (*snnw.UserIDServiceImpl)
+2026/11/20 11:09:16 INFO userid_service_pb_es_nwx20261120t101923z_proc built otelcol_pb_es_nwx20261120t101923z.dial_addr (string) = otelcol-pb-es-nwx20261120t101923z-ctr:4317
+2026/11/20 11:09:16 INFO 🔵 Creating new PathBridgeProcessor agentEndpoint=otelcol-pb-es-nwx20261120t101923z-ctr:4317
+2026/11/20 11:09:16 INFO 🔵 Using endpoint endpoint=otelcol-pb-es-nwx20261120t101923z-ctr:4317
+2026/11/20 11:09:16 INFO ✅ PathBridgeProcessor created successfully
+2026/11/20 11:09:16 INFO 🔵 Ancestry mode configured mode="\x00"
+2026/11/20 11:09:16 INFO 🔵 About to fetch full config
+2026/11/20 11:09:16 WARN Waiting for the agent's config endpoint=http://otelcol-pb-es-nwx20261120t101923z-ctr:8080/getFullConfig attempt=1 waited=0s error="Get \"http://otelcol-pb-es-nwx20261120t101923z-ctr:8080/getFullConfig\": dial tcp 192.168.245.96:8080: connect: connection refused"
+{"Resource":[{"Key":"service.name","Value":{"Type":"STRING","Value":"unknown_service:userid_service_pb_es_nwx20261120t101923z_proc"}},{"Key":"telemetry.sdk.language","Value":{"Type":"STRING","Value":"go"}},{"Key":"telemetry.sdk.name","Value":{"Type":"STRING","Value":"opentelemetry"}},{"Key":"telemetry.sdk.version","Value":{"Type":"STRING","Value":"1.45.0"}}],"ScopeMetrics":null}
+{"Resource":[{"Key":"service.name","Value":{"Type":"STRING","Value":"unknown_service:userid_service_pb_es_nwx20261120t101923z_proc"}},{"Key":"telemetry.sdk.language","Value":{"Type":"STRING","Value":"go"}},{"Key":"telemetry.sdk.name","Value":{"Type":"STRING","Value":"opentelemetry"}},{"Key":"telemetry.sdk.version","Value":{"Type":"STRING","Value":"1.45.0"}}],"ScopeMetrics":null}
+{"Resource":[{"Key":"service.name","Value":{"Type":"STRING","Value":"unknown_service:userid_service_pb_es_nwx20261120t101923z_proc"}},{"Key":"telemetry.sdk.language","Value":{"Type":"STRING","Value":"go"}},{"Key":"telemetry.sdk.name","Value":{"Type":"STRING","Value":"opentelemetry"}},{"Key":"telemetry.sdk.version","Value":{"Type":"STRING","Value":"1.45.0"}}],"ScopeMetrics":null}
+{"Resource":[{"Key":"service.name","Value":{"Type":"STRING","Value":"unknown_service:userid_service_pb_es_nwx20261120t101923z_proc"}},{"Key":"telemetry.sdk.language","Value":{"Type":"STRING","Value":"go"}},{"Key":"telemetry.sdk.name","Value":{"Type":"STRING","Value":"opentelemetry"}},{"Key":"telemetry.sdk.version","Value":{"Type":"STRING","Value":"1.45.0"}}],"ScopeMetrics":null}
+{"Resource":[{"Key":"service.name","Value":{"Type":"STRING","Value":"unknown_service:userid_service_pb_es_nwx20261120t101923z_proc"}},{"Key":"telemetry.sdk.language","Value":{"Type":"STRING","Value":"go"}},{"Key":"telemetry.sdk.name","Value":{"Type":"STRING","Value":"opentelemetry"}},{"Key":"telemetry.sdk.version","Value":{"Type":"STRING","Value":"1.45.0"}}],"ScopeMetrics":null}
+{"Resource":[{"Key":"service.name","Value":{"Type":"STRING","Value":"unknown_service:userid_service_pb_es_nwx20261120t101923z_proc"}},{"Key":"telemetry.sdk.language","Value":{"Type":"STRING","Value":"go"}},{"Key":"telemetry.sdk.name","Value":{"Type":"STRING","Value":"opentelemetry"}},{"Key":"telemetry.sdk.version","Value":{"Type":"STRING","Value":"1.45.0"}}],"ScopeMetrics":null}
+{"Resource":[{"Key":"service.name","Value":{"Type":"STRING","Value":"unknown_service:userid_service_pb_es_nwx20261120t101923z_proc"}},{"Key":"telemetry.sdk.language","Value":{"Type":"STRING","Value":"go"}},{"Key":"telemetry.sdk.name","Value":{"Type":"STRING","Value":"opentelemetry"}},{"Key":"telemetry.sdk.version","Value":{"Type":"STRING","Value":"1.45.0"}}],"ScopeMetrics":null}

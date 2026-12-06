@@ -1,0 +1,40 @@
+2026-11-20T00:47:51.236194737Z Running media_service_pb_es_bdx20261119t235341z_ctr
+2026-11-20T00:47:51.236239160Z Required environment variables:
+2026-11-20T00:47:51.236248541Z   MEDIA_SERVICE_PB_ES_BDX20261119T235341Z_GRPC_BIND_ADDR=0.0.0.0:12345
+2026-11-20T00:47:51.236255597Z   OTELCOL_PB_ES_BDX20261119T235341Z_DIAL_ADDR=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:51.236376898Z media_service_pb_es_bdx20261119t235341z_ctr started media_service_pb_es_bdx20261119t235341z_proc
+2026-11-20T00:47:51.242742147Z 2026/11/20 00:47:51 INFO Running media_service_pb_es_bdx20261119t235341z_proc
+2026-11-20T00:47:51.242836661Z 2026/11/20 00:47:51 INFO media_service_pb_es_bdx20261119t235341z.grpc.bind_addr = 0.0.0.0:12345
+2026-11-20T00:47:51.242854707Z 2026/11/20 00:47:51 INFO otelcol_pb_es_bdx20261119t235341z.dial_addr = otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:51.243015523Z 2026/11/20 00:47:51 INFO media_service_pb_es_bdx20261119t235341z_proc built media_service_pb_es_bdx20261119t235341z_proc.stdoutmetriccollector (*opentelemetry.StdoutMetricCollector)
+2026-11-20T00:47:51.243033951Z 2026/11/20 00:47:51 INFO media_service_pb_es_bdx20261119t235341z_proc built media_service_pb_es_bdx20261119t235341z_proc.logger (*slogger.SLogger)
+2026-11-20T00:47:51.243047621Z 2026/11/20 00:47:51 INFO media_service_pb_es_bdx20261119t235341z_proc built media_service_pb_es_bdx20261119t235341z (*snbounded.MediaServiceImpl)
+2026-11-20T00:47:51.243059500Z 2026/11/20 00:47:51 INFO media_service_pb_es_bdx20261119t235341z_proc built otelcol_pb_es_bdx20261119t235341z.dial_addr (string) = otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:51.243075820Z 2026/11/20 00:47:51 INFO 🔵 Creating new PathBridgeProcessor agentEndpoint=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:51.243088268Z 2026/11/20 00:47:51 INFO 🔵 Using endpoint endpoint=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:51.243208521Z 2026/11/20 00:47:51 INFO ✅ PathBridgeProcessor created successfully
+2026-11-20T00:47:51.243225041Z 2026/11/20 00:47:51 INFO 🔵 Ancestry mode configured mode="\x00"
+2026-11-20T00:47:51.243237983Z 2026/11/20 00:47:51 INFO 🔵 About to fetch full config
+2026-11-20T00:47:51.245699710Z 2026/11/20 00:47:51 INFO Config discovery successful attempt=1 waited=2ms config_keys=3
+2026-11-20T00:47:51.245720680Z 2026/11/20 00:47:51 INFO Fetched config JSON config="{\n  \"cpd_max\": 6,\n  \"cpd_min\": 2,\n  \"reverse_policy\": \"inverse_depth\"\n}"
+2026-11-20T00:47:51.245732970Z 2026/11/20 00:47:51 INFO Successfully discovered full config config_keys=3 checkpoint_distance=0 cpd_min=2 cpd_max=6 reverse_policy=inverse_depth reverse_probability=0 reverse_passthrough=false
+2026-11-20T00:47:51.245742516Z 2026/11/20 00:47:51 INFO 🟢 Successfully fetched full config config_keys=3
+2026-11-20T00:47:51.245777912Z 2026/11/20 00:47:51 INFO ✅ OTCollectorTracer initialized bridge_kind=pb addr=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:51.245803484Z 2026/11/20 00:47:51 INFO media_service_pb_es_bdx20261119t235341z_proc built otelcol_pb_es_bdx20261119t235341z.client (*otelcol.OTCollectorTracer)
+2026-11-20T00:47:51.249273541Z panic: tracing invariant broken: OT_BRIDGE is one of v, vanilla, pb, path, rc, cgpb, sb or empty (kind=pb_es_bd)
+2026-11-20T00:47:51.249313922Z 
+2026-11-20T00:47:51.249330792Z goroutine 1 [running]:
+2026-11-20T00:47:51.249338781Z github.com/blueprint-uservices/blueprint/runtime/core/backend.InvariantBroken({0xc9c533, 0x3f}, {0x3d0ee3067a98?, 0x194?, 0x16?})
+2026-11-20T00:47:51.249345810Z 	/src/runtime/core/backend/invariant.go:32 +0x8b
+2026-11-20T00:47:51.249357446Z github.com/blueprint-uservices/blueprint/runtime/plugins/opentelemetry/interceptors.variantFor({0xc6d0ac?, 0x1421268?})
+2026-11-20T00:47:51.249364867Z 	/src/runtime/plugins/opentelemetry/interceptors/interceptors.go:125 +0x1ec
+2026-11-20T00:47:51.249371678Z github.com/blueprint-uservices/blueprint/runtime/plugins/opentelemetry/interceptors.NewServerInterceptor({0x1575dc8?, 0x3d0ee3016d20?}, {0x7f3dbd594260, 0x3d0ee3108138}, {0xc6d0ac, 0x8})
+2026-11-20T00:47:51.249380064Z 	/src/runtime/plugins/opentelemetry/interceptors/interceptors.go:68 +0x7d
+2026-11-20T00:47:51.249386855Z main.set_media_service_pb_es_bdx20261119t235341z_proc_Definitions.func3(0x3d0ee3096690)
+2026-11-20T00:47:51.249393522Z 	/src/media_service_pb_es_bdx20261119t235341z_proc/media_service_pb_es_bdx20261119t235341z_proc.go:115 +0x92
+2026-11-20T00:47:51.249401161Z github.com/blueprint-uservices/blueprint/runtime/plugins/golang.(*Namespace).Get(0x3d0ee3096690, {0xc9b6fc, 0x3d}, {0x13c2888, 0x3d0ee3106290})
+2026-11-20T00:47:51.249417358Z 	/src/runtime/plugins/golang/namespace.go:456 +0x2d0
+2026-11-20T00:47:51.249436650Z github.com/blueprint-uservices/blueprint/runtime/plugins/golang.(*NamespaceBuilder).Build(0x3d0ee2f27020, {0x1575d58, 0x16306e0})
+2026-11-20T00:47:51.249450424Z 	/src/runtime/plugins/golang/namespace.go:240 +0x2d7
+2026-11-20T00:47:51.249460723Z main.main()
+2026-11-20T00:47:51.249473294Z 	/src/media_service_pb_es_bdx20261119t235341z_proc/main.go:59 +0xf8

@@ -1,0 +1,44 @@
+receivers:
+  priorityarena:
+    grpc:
+      endpoint: 0.0.0.0:4317
+    memory_percentage: 70
+    lp_percentage: 50
+    checkpoint_reserve_percentage: 10
+    forward:
+      endpoint: otelgw-sb-es-bdx20261120t005253z-ctr:4317
+  configdiscovery:
+    endpoint: :8080
+    config_map:
+      cpd_min: 2
+      cpd_max: 6
+      reverse_policy: inverse_depth
+exporters:
+  nop: {}
+  debug/config:
+    verbosity: basic
+service:
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      level: detailed
+      readers:
+      - pull:
+          exporter:
+            prometheus:
+              host: 0.0.0.0
+              port: 8888
+  pipelines:
+    traces:
+      receivers:
+      - priorityarena
+      processors: []
+      exporters:
+      - nop
+    logs/configdiscovery:
+      receivers:
+      - configdiscovery
+      processors: []
+      exporters:
+      - debug/config

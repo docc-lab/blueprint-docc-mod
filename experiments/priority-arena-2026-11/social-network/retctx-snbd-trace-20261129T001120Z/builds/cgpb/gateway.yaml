@@ -1,0 +1,49 @@
+receivers:
+  priorityarena:
+    grpc:
+      endpoint: 0.0.0.0:4317
+      max_recv_msg_size_mib: 64
+    memory_percentage: 70
+    lp_percentage: 50
+    checkpoint_reserve_percentage: 10
+    workers: 4
+    max_batch_spans: 20000
+    linger: 1s
+exporters:
+  clickhouse:
+    endpoint: tcp://clickhouse-cgpb-es-bdx20261120t005253z-ctr:9000?dial_timeout=10s
+    username: otel
+    password: otel
+    database: otel
+    traces_table_name: otel_traces
+    create_schema: true
+    async_insert: false
+    compress: lz4
+    ttl: 0s
+    timeout: 30s
+    retry_on_failure:
+      enabled: true
+      initial_interval: 1s
+      max_interval: 5s
+      max_elapsed_time: 0s
+    sending_queue:
+      enabled: false
+service:
+  telemetry:
+    logs:
+      level: info
+    metrics:
+      level: detailed
+      readers:
+      - pull:
+          exporter:
+            prometheus:
+              host: 0.0.0.0
+              port: 8888
+  pipelines:
+    traces:
+      receivers:
+      - priorityarena
+      processors: []
+      exporters:
+      - clickhouse

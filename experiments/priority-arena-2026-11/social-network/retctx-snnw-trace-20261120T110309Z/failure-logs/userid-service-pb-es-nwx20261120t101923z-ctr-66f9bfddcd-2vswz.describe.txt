@@ -1,0 +1,87 @@
+Name:             userid-service-pb-es-nwx20261120t101923z-ctr-66f9bfddcd-2vswz
+Namespace:        dsb-sn
+Priority:         0
+Service Account:  default
+Node:             node-11/10.10.1.12
+Start Time:       Fri, 20 Nov 2026 04:03:34 -0700
+Labels:           io.kompose.service=userid-service-pb-es-nwx20261120t101923z-ctr
+                  pod-template-hash=66f9bfddcd
+                  retctx-e2e=pb-es-nwx20261120t101923z
+Annotations:      cni.projectcalico.org/containerID: 0b2a18839b867ae19413583ac4264a66c1a1172db0ce5d566f32967d6c2ee59f
+                  cni.projectcalico.org/podIP: 192.168.96.235/32
+                  cni.projectcalico.org/podIPs: 192.168.96.235/32
+                  kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_nw_20261120t101923z/k8s
+                  kompose.version: 1.38.0 (a8f5d1cbd)
+Status:           Running
+IP:               192.168.96.235
+IPs:
+  IP:           192.168.96.235
+Controlled By:  ReplicaSet/userid-service-pb-es-nwx20261120t101923z-ctr-66f9bfddcd
+Containers:
+  userid-service-pb-es-nwx20261120t101923z-ctr:
+    Container ID:   docker://da630964018938f694994a5b366438410c6e888c8a6f6d58233c1a7563c0bde7
+    Image:          10.10.1.1:30000/userid-service-pb-es-nwx20261120t101923z-ctr@sha256:903be980dc62b4c697af8e7261e48cbaec6c552365364a1352f52b6afc7d6e7e
+    Image ID:       docker-pullable://10.10.1.1:30000/userid-service-pb-es-nwx20261120t101923z-ctr@sha256:903be980dc62b4c697af8e7261e48cbaec6c552365364a1352f52b6afc7d6e7e
+    Port:           12345/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Fri, 20 Nov 2026 04:09:16 -0700
+    Last State:     Terminated
+      Reason:       Error
+      Exit Code:    137
+      Started:      Fri, 20 Nov 2026 04:03:46 -0700
+      Finished:     Fri, 20 Nov 2026 04:09:14 -0700
+    Ready:          False
+    Restart Count:  1
+    Limits:
+      cpu:  3
+    Requests:
+      cpu:      3
+    Readiness:  tcp-socket :12345 delay=0s timeout=1s period=5s #success=1 #failure=3
+    Startup:    tcp-socket :12345 delay=0s timeout=1s period=5s #success=1 #failure=60
+    Environment:
+      BRIDGE_KIND:                                              pb
+      GC_INTERVAL_SEC:                                          0
+      GOGC:                                                     off
+      OTELCOL_PB_ES_NWX20261120T101923Z_DIAL_ADDR:              otelcol-pb-es-nwx20261120t101923z-ctr:4317
+      USERID_SERVICE_PB_ES_NWX20261120T101923Z_GRPC_BIND_ADDR:  0.0.0.0:12345
+      USER_CACHE_PB_ES_NWX20261120T101923Z_DIAL_ADDR:           user-cache-pb-es-nwx20261120t101923z-ctr:6379
+      USER_DB_PB_ES_NWX20261120T101923Z_DIAL_ADDR:              user-db-pb-es-nwx20261120t101923z-ctr:27017
+      OTLP_RETRY:                                               off
+      OTEL_SAMPLE_RATIO:                                        1.0
+      GOMAXPROCS:                                               3
+      REVERSE_TRUSS:                                            on
+      RT_LEAF_REJECT:                                           1
+      RT_ROOT:                                                  off
+      RT_SAMPLE:                                                10000
+      GOMEMLIMIT:                                               1GiB
+      GODEBUG:                                                  gctrace=1
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-ls4dc (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-ls4dc:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              kubernetes.io/hostname=node-11
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                   From               Message
+  ----     ------     ----                  ----               -------
+  Normal   Scheduled  6m4s                  default-scheduler  Successfully assigned dsb-sn/userid-service-pb-es-nwx20261120t101923z-ctr-66f9bfddcd-2vswz to node-11
+  Normal   Pulling    5m59s                 kubelet            Pulling image "10.10.1.1:30000/userid-service-pb-es-nwx20261120t101923z-ctr@sha256:903be980dc62b4c697af8e7261e48cbaec6c552365364a1352f52b6afc7d6e7e"
+  Normal   Pulled     5m53s                 kubelet            Successfully pulled image "10.10.1.1:30000/userid-service-pb-es-nwx20261120t101923z-ctr@sha256:903be980dc62b4c697af8e7261e48cbaec6c552365364a1352f52b6afc7d6e7e" in 5.522s (5.522s including waiting)
+  Normal   Created    5m52s                 kubelet            Created container userid-service-pb-es-nwx20261120t101923z-ctr
+  Normal   Started    5m52s                 kubelet            Started container userid-service-pb-es-nwx20261120t101923z-ctr
+  Warning  Unhealthy  59s (x59 over 5m49s)  kubelet            Startup probe failed: dial tcp 192.168.96.235:12345: connect: connection refused

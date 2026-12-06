@@ -1,0 +1,45 @@
+{
+  "name": "sb",
+  "kind": "sb",
+  "sample_ratio": 1.0,
+  "variant": "sb-es-bdx20261120t005253z",
+  "spec": "docker_sb_es_bd",
+  "build": "/users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z",
+  "case": "/users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z/builds/sb",
+  "app": "snbd",
+  "image_case": "/users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261120T005253Z/builds/sb",
+  "collector_image": "10.10.1.1:30000/otelcontribcol@sha256:2d78e15d7f2122de10981ade178a7f08092b2b9fb394343c21b8d3f3c37c090b",
+  "namespace": "dsb-sn",
+  "backend_tuning": {
+    "jaeger_cpus": 12,
+    "elasticsearch_cpus": 26,
+    "elasticsearch_heap": "16g",
+    "jaeger_env": {
+      "ES_TAGS_AS_FIELDS_ALL": "true",
+      "ES_NUM_SHARDS": 12,
+      "ES_NUM_REPLICAS": 0,
+      "ES_BULK_WORKERS": 24
+    },
+    "index_template": {
+      "order": 10,
+      "index_patterns": [
+        "*jaeger-span-*",
+        "*jaeger-service-*"
+      ],
+      "settings": {
+        "index": {
+          "refresh_interval": "10s",
+          "merge": {
+            "scheduler": {
+              "max_thread_count": 8
+            }
+          },
+          "translog": {
+            "durability": "async",
+            "sync_interval": "30s"
+          }
+        }
+      }
+    }
+  }
+}

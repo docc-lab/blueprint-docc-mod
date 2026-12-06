@@ -1,0 +1,143 @@
++ docker pull golang:1.27.2-bookworm
+1.27.2-bookworm: Pulling from library/golang
+8cb71386cfcf: Pulling fs layer
+a4edf9c328e8: Pulling fs layer
+c6c71fff0869: Pulling fs layer
+e27d95d86248: Pulling fs layer
+b2b6413ae8f3: Pulling fs layer
+018c58ecdb70: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+e27d95d86248: Waiting
+b2b6413ae8f3: Waiting
+018c58ecdb70: Waiting
+4f4fb700ef54: Waiting
+a4edf9c328e8: Verifying Checksum
+a4edf9c328e8: Download complete
+8cb71386cfcf: Verifying Checksum
+8cb71386cfcf: Download complete
+c6c71fff0869: Verifying Checksum
+c6c71fff0869: Download complete
+018c58ecdb70: Verifying Checksum
+018c58ecdb70: Download complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+e27d95d86248: Verifying Checksum
+e27d95d86248: Download complete
+b2b6413ae8f3: Verifying Checksum
+b2b6413ae8f3: Download complete
+8cb71386cfcf: Pull complete
+a4edf9c328e8: Pull complete
+c6c71fff0869: Pull complete
+e27d95d86248: Pull complete
+b2b6413ae8f3: Pull complete
+018c58ecdb70: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:5cf287a799e6b94384bad13d16b14904c531f51ba65792237e122ce42b392f61
+Status: Downloaded newer image for golang:1.27.2-bookworm
+docker.io/library/golang:1.27.2-bookworm
++ docker image inspect golang:1.27.2-bookworm
++ docker pull gcr.io/distroless/base-debian12
+Using default tag: latest
+latest: Pulling from distroless/base-debian12
+a5789fc40e82: Pulling fs layer
+990a9c434e5e: Pulling fs layer
+39dc083afc39: Pulling fs layer
+bf7a4185f015: Pulling fs layer
+2780920e5dbf: Pulling fs layer
+7c12895b777b: Pulling fs layer
+3214acf345c0: Pulling fs layer
+52630fc75a18: Pulling fs layer
+dd64bf2dd177: Pulling fs layer
+bf7a4185f015: Waiting
+b839dfae01f6: Pulling fs layer
+2780920e5dbf: Waiting
+dcaa5a89b0cc: Pulling fs layer
+96ed2737ae31: Pulling fs layer
+235c3625d753: Pulling fs layer
+7c12895b777b: Waiting
+52630fc75a18: Waiting
+dc0fb75e565a: Pulling fs layer
+3214acf345c0: Waiting
+dd64bf2dd177: Waiting
+96ed2737ae31: Waiting
+dc0fb75e565a: Waiting
+235c3625d753: Waiting
+b839dfae01f6: Waiting
+dcaa5a89b0cc: Waiting
+990a9c434e5e: Verifying Checksum
+990a9c434e5e: Download complete
+a5789fc40e82: Verifying Checksum
+a5789fc40e82: Download complete
+39dc083afc39: Verifying Checksum
+39dc083afc39: Download complete
+bf7a4185f015: Download complete
+2780920e5dbf: Verifying Checksum
+2780920e5dbf: Download complete
+7c12895b777b: Download complete
+52630fc75a18: Verifying Checksum
+52630fc75a18: Download complete
+3214acf345c0: Verifying Checksum
+3214acf345c0: Download complete
+dd64bf2dd177: Download complete
+b839dfae01f6: Verifying Checksum
+b839dfae01f6: Download complete
+dcaa5a89b0cc: Verifying Checksum
+dcaa5a89b0cc: Download complete
+a5789fc40e82: Pull complete
+96ed2737ae31: Verifying Checksum
+96ed2737ae31: Download complete
+235c3625d753: Verifying Checksum
+235c3625d753: Download complete
+dc0fb75e565a: Verifying Checksum
+dc0fb75e565a: Download complete
+990a9c434e5e: Pull complete
+39dc083afc39: Pull complete
+bf7a4185f015: Pull complete
+2780920e5dbf: Pull complete
+7c12895b777b: Pull complete
+3214acf345c0: Pull complete
+52630fc75a18: Pull complete
+dd64bf2dd177: Pull complete
+b839dfae01f6: Pull complete
+dcaa5a89b0cc: Pull complete
+96ed2737ae31: Pull complete
+235c3625d753: Pull complete
+dc0fb75e565a: Pull complete
+Digest: sha256:fabbf1c0c357a3d42550111351daed089b20a2c954df13ee2fcff60602515e84
+Status: Downloaded newer image for gcr.io/distroless/base-debian12:latest
+gcr.io/distroless/base-debian12:latest
++ docker image inspect gcr.io/distroless/base-debian12
++ docker pull busybox:1.35.0-uclibc
+1.35.0-uclibc: Pulling from library/busybox
+641a948ab596: Pulling fs layer
+641a948ab596: Verifying Checksum
+641a948ab596: Download complete
+641a948ab596: Pull complete
+Digest: sha256:e5877866756a3714cd11309f0b34e7c2c62406fdbfcae39c96beabb5dd4005a7
+Status: Downloaded newer image for busybox:1.35.0-uclibc
+docker.io/library/busybox:1.35.0-uclibc
++ docker image inspect busybox:1.35.0-uclibc
++ docker build --progress=plain -t 10.10.1.1:30000/frontend-service-hotel-nt-esx20261029t1846z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_hotel/build_nt_hotel_20261029t1846z/docker/frontend_service_hotel_nt_esx20261029t1846z_ctr
++ docker push 10.10.1.1:30000/frontend-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker image inspect 10.10.1.1:30000/frontend-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/geo-service-hotel-nt-esx20261029t1846z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_hotel/build_nt_hotel_20261029t1846z/docker/geo_service_hotel_nt_esx20261029t1846z_ctr
++ docker push 10.10.1.1:30000/geo-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker image inspect 10.10.1.1:30000/geo-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/profile-service-hotel-nt-esx20261029t1846z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_hotel/build_nt_hotel_20261029t1846z/docker/profile_service_hotel_nt_esx20261029t1846z_ctr
++ docker push 10.10.1.1:30000/profile-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker image inspect 10.10.1.1:30000/profile-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/rate-service-hotel-nt-esx20261029t1846z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_hotel/build_nt_hotel_20261029t1846z/docker/rate_service_hotel_nt_esx20261029t1846z_ctr
++ docker push 10.10.1.1:30000/rate-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker image inspect 10.10.1.1:30000/rate-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/recomd-service-hotel-nt-esx20261029t1846z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_hotel/build_nt_hotel_20261029t1846z/docker/recomd_service_hotel_nt_esx20261029t1846z_ctr
++ docker push 10.10.1.1:30000/recomd-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker image inspect 10.10.1.1:30000/recomd-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/reserv-service-hotel-nt-esx20261029t1846z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_hotel/build_nt_hotel_20261029t1846z/docker/reserv_service_hotel_nt_esx20261029t1846z_ctr
++ docker push 10.10.1.1:30000/reserv-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker image inspect 10.10.1.1:30000/reserv-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/search-service-hotel-nt-esx20261029t1846z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_hotel/build_nt_hotel_20261029t1846z/docker/search_service_hotel_nt_esx20261029t1846z_ctr
++ docker push 10.10.1.1:30000/search-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker image inspect 10.10.1.1:30000/search-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/user-service-hotel-nt-esx20261029t1846z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_hotel/build_nt_hotel_20261029t1846z/docker/user_service_hotel_nt_esx20261029t1846z_ctr
++ docker push 10.10.1.1:30000/user-service-hotel-nt-esx20261029t1846z-ctr:latest
++ docker image inspect 10.10.1.1:30000/user-service-hotel-nt-esx20261029t1846z-ctr:latest

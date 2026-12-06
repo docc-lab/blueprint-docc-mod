@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 647, in <module>
+    campaign(root, args.mode, skip_smoke=args.skip_smoke)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 535, in campaign
+    assert warm['non_2xx_3xx'] == 0 and not any(warm['socket_errors'].values()), warm
+AssertionError: {'argv': ['wrk', '-t', '1', '-c', '10', '-d', '100s', '-r', '-L', '-s', '/users/tomislav/blueprint-perf/examples/dsb_sn/scripts/compose-post.lua', 'http://10.10.1.1:23229', '-R', '100'], 'seed': 1001, 'offered_rps': 100, 'offer_seconds': 100, 'app': 'snrw', 'workload': None, 'lua_env': {'max_user_index': '962'}, 'started': '2026-10-30T17:33:11.707120+00:00', 'connections': 10, 'threads': 1, 'file_descriptor_limit': [1048576, 1048576], 'generator': None, 'completed_requests': 9991, 'sent_requests': 9999, 'wrk_seconds': 100.2, 'completed_rps': 99.9, 'successful_rps': 99.61077844311377, 'non_2xx_3xx': 10, 'socket_errors': {'connect': 0, 'read': 0, 'write': 0, 'timeout': 0}, 'mean_ms': 7.641, 'p50_ms': 7.57, 'p95_ms': 9.191, 'p99_ms': 10.45, 'max_ms': 19.79, 'finished': '2026-10-30T17:34:51.866028+00:00', 'wall_seconds': 100.15863458882086, 'generator_cpu_seconds': 3.974344999999996}

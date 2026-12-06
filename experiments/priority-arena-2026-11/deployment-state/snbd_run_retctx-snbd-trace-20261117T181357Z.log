@@ -1,0 +1,18 @@
+Traceback (most recent call last):
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 891, in <module>
+    campaign(root, args.mode, skip_smoke=args.skip_smoke)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 740, in campaign
+    setup(case, directory, plan, seed, mode, state, status_path)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 675, in setup
+    deploy(case, directory)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 426, in deploy
+    check_sdk_discovery(case, directory)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 463, in check_sdk_discovery
+    kube(namespace, 'rollout', 'restart', f'deployment/{deployment}', timeout=60)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_e2e.py", line 44, in kube
+    return execute(['kubectl', '-n', namespace, *args], timeout=timeout,
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_e2e.py", line 40, in execute
+    return subprocess.run(list(map(str, argv)), check=True, timeout=timeout, **kwargs)
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['kubectl', '-n', 'dsb-sn', 'rollout', 'restart', 'deployment/composepost-service-pb-es-bdx20261106t061038z']' returned non-zero exit status 1.

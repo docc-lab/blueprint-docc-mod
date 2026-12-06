@@ -1,0 +1,356 @@
+2026-12-01T18:14:47.236Z	info	memorylimiter@v0.139.0/memorylimiter.go:146	Using percentage memory limiter	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "total_memory_mib": 256, "limit_percentage": 80, "spike_limit_percentage": 25}
+2026-12-01T18:14:47.236Z	info	memorylimiter@v0.139.0/memorylimiter.go:71	Memory limiter configured	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "limit_mib": 204, "spike_limit_mib": 64, "check_interval": 5}
+2026-12-01T18:14:47.257Z	info	service@v0.139.1-0.20251106125304-a6a176660925/service.go:222	Starting prioritycol...	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "Version": "0.139.0-dev", "NumCPU": 8}
+2026-12-01T18:14:47.257Z	info	extensions/extensions.go:40	Starting extensions...	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}}
+2026-12-01T18:14:47.257Z	info	extensions/extensions.go:44	Extension is starting...	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "headers_setter", "otelcol.component.kind": "extension"}
+2026-12-01T18:14:47.257Z	info	extensions/extensions.go:61	Extension started.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "headers_setter", "otelcol.component.kind": "extension"}
+2026-12-01T18:14:47.258Z	info	otlpreceiver@v0.139.1-0.20251106125304-a6a176660925/otlp.go:120	Starting GRPC server	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "receiver", "endpoint": "[::]:14317"}
+2026-12-01T18:14:47.258Z	info	service@v0.139.1-0.20251106125304-a6a176660925/service.go:245	Everything is ready. Begin running and processing data.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}}
+2026-12-01T18:14:47.259Z	warn	grpc@v1.76.0/clientconn.go:1407	[core] [Channel #1 SubChannel #2] grpc: addrConn.createTransport failed to connect to {Addr: "10.10.1.3:14317", ServerName: "10.10.1.3:14317", }. Err: connection error: desc = "transport: Error while dialing: dial tcp 10.10.1.3:14317: connect: connection refused"	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "grpc_log": true}
+2026-12-01T18:14:48.259Z	warn	grpc@v1.76.0/clientconn.go:1407	[core] [Channel #1 SubChannel #2] grpc: addrConn.createTransport failed to connect to {Addr: "10.10.1.3:14317", ServerName: "10.10.1.3:14317", }. Err: connection error: desc = "transport: Error while dialing: dial tcp 10.10.1.3:14317: connect: connection refused"	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "grpc_log": true}
+gc 1 @3.051s 0%: 0.024+2.4+0.004 ms clock, 0.024+2.0/0.30/0+0.004 ms cpu, 4->4->2 MB, 4 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 2 @3.055s 0%: 0.031+1.7+0.003 ms clock, 0.031+1.4/0.15/0+0.003 ms cpu, 5->5->5 MB, 5 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 3 @3.060s 0%: 0.027+2.2+0.003 ms clock, 0.027+1.7/0.32/0+0.003 ms cpu, 10->10->10 MB, 10 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 4 @3.269s 0%: 0.036+17+0.004 ms clock, 0.036+4.6/4.9/0.45+0.004 ms cpu, 20->21->19 MB, 21 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 5 @3.849s 0%: 0.045+18+0.004 ms clock, 0.045+0.85/5.2/0+0.004 ms cpu, 34->35->17 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 6 @4.254s 0%: 0.056+18+0.005 ms clock, 0.056+1.1/5.0/0+0.005 ms cpu, 32->33->20 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 7 @4.951s 0%: 0.051+9.3+0.004 ms clock, 0.051+0.70/2.3/0+0.004 ms cpu, 39->40->14 MB, 41 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 8 @5.450s 0%: 0.044+17+0.004 ms clock, 0.044+1.3/4.1/0+0.004 ms cpu, 27->28->16 MB, 28 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 9 @5.958s 0%: 0.044+12+0.004 ms clock, 0.044+1.0/3.2/0+0.004 ms cpu, 31->32->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 10 @6.460s 0%: 0.036+11+0.004 ms clock, 0.036+0.82/1.8/4.7+0.004 ms cpu, 29->29->16 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 11 @6.959s 0%: 0.042+9.4+0.004 ms clock, 0.042+1.2/2.5/0.76+0.004 ms cpu, 30->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 12 @7.459s 0%: 0.039+13+0.005 ms clock, 0.039+1.4/2.9/2.8+0.005 ms cpu, 28->29->16 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 13 @7.960s 0%: 0.040+10+0.005 ms clock, 0.040+1.4/2.8/0.96+0.005 ms cpu, 30->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 14 @8.462s 0%: 0.041+11+0.005 ms clock, 0.041+1.6/1.9/4.5+0.005 ms cpu, 28->29->16 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 15 @9.051s 0%: 0.042+15+0.004 ms clock, 0.042+1.2/4.4/0+0.004 ms cpu, 31->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 16 @9.560s 0%: 0.040+7.9+0.004 ms clock, 0.040+0.94/2.0/1.8+0.004 ms cpu, 31->31->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 17 @10.059s 0%: 0.039+12+0.004 ms clock, 0.039+1.9/2.6/2.8+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 18 @10.655s 0%: 0.062+17+0.004 ms clock, 0.062+1.8/4.6/0+0.004 ms cpu, 32->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 19 @11.250s 0%: 0.041+14+0.004 ms clock, 0.041+1.4/4.5/0+0.004 ms cpu, 32->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 20 @11.764s 0%: 0.052+17+0.004 ms clock, 0.052+2.6/3.8/3.4+0.004 ms cpu, 31->32->19 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 21 @12.371s 0%: 0.039+14+0.005 ms clock, 0.039+1.6/2.4/6.1+0.005 ms cpu, 35->36->18 MB, 39 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 22 @12.958s 0%: 0.040+27+0.004 ms clock, 0.040+0.42/8.1/0.29+0.004 ms cpu, 34->36->18 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 23 @13.559s 0%: 0.040+23+0.005 ms clock, 0.040+0.20/6.5/1.0+0.005 ms cpu, 34->35->17 MB, 37 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 24 @14.154s 0%: 0.094+14+0.004 ms clock, 0.094+1.7/4.5/0+0.004 ms cpu, 33->34->16 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 25 @14.750s 0%: 0.040+16+0.004 ms clock, 0.040+1.5/4.0/0+0.004 ms cpu, 31->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 26 @15.257s 0%: 0.039+11+0.004 ms clock, 0.039+1.5/3.0/0+0.004 ms cpu, 31->32->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 27 @15.759s 0%: 0.043+12+0.005 ms clock, 0.043+1.2/2.6/3.5+0.005 ms cpu, 28->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 28 @16.261s 0%: 0.043+9.0+0.004 ms clock, 0.043+1.5/2.3/1.5+0.004 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 29 @16.759s 0%: 0.043+13+0.004 ms clock, 0.043+1.2/2.7/3.7+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 30 @17.261s 0%: 0.040+8.2+0.004 ms clock, 0.040+1.4/1.9/1.6+0.004 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 31 @17.761s 0%: 0.042+10+0.005 ms clock, 0.042+1.4/1.9/4.1+0.005 ms cpu, 28->29->16 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 32 @18.352s 0%: 0.041+14+0.004 ms clock, 0.041+1.9/4.2/0+0.004 ms cpu, 32->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 33 @18.860s 0%: 0.039+9.8+0.004 ms clock, 0.039+1.8/2.6/0.38+0.004 ms cpu, 31->32->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 34 @19.449s 0%: 0.041+7.0+0.004 ms clock, 0.041+1.1/1.7/0+0.004 ms cpu, 29->29->13 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 35 @19.860s 0%: 0.043+11+0.005 ms clock, 0.043+1.8/2.9/0+0.005 ms cpu, 26->27->15 MB, 27 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 36 @20.361s 0%: 0.040+13+0.005 ms clock, 0.040+1.3/2.8/3.7+0.005 ms cpu, 28->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 37 @20.863s 0%: 0.041+11+0.005 ms clock, 0.041+1.3/1.7/5.7+0.005 ms cpu, 31->31->17 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 38 @21.360s 0%: 0.040+12+0.004 ms clock, 0.040+1.6/2.5/3.2+0.004 ms cpu, 31->31->17 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 39 @21.870s 0%: 0.038+14+0.005 ms clock, 0.038+1.4/2.0/7.4+0.005 ms cpu, 31->31->18 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 40 @22.449s 0%: 0.057+29+0.004 ms clock, 0.057+0.33/7.9/0+0.004 ms cpu, 33->35->18 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 41 @23.053s 0%: 0.056+27+0.004 ms clock, 0.056+1.2/6.9/0+0.004 ms cpu, 34->36->17 MB, 37 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 42 @23.655s 0%: 0.041+24+0.005 ms clock, 0.041+1.3/6.2/0+0.005 ms cpu, 34->35->17 MB, 36 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 43 @24.254s 0%: 0.046+17+0.004 ms clock, 0.046+1.7/4.5/0+0.004 ms cpu, 32->34->17 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 44 @24.853s 0%: 0.052+17+0.004 ms clock, 0.052+1.7/4.5/0+0.004 ms cpu, 32->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 45 @25.361s 0%: 0.041+7.8+0.004 ms clock, 0.041+0.99/1.6/2.3+0.004 ms cpu, 31->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 46 @25.860s 0%: 0.044+12+0.005 ms clock, 0.044+1.7/3.0/3.0+0.005 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 47 @26.363s 0%: 0.040+6.4+0.004 ms clock, 0.040+1.2/1.0/2.9+0.004 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 48 @26.859s 0%: 0.044+13+0.004 ms clock, 0.044+1.3/3.1/2.6+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 49 @27.449s 0%: 0.060+17+0.004 ms clock, 0.060+1.2/4.6/0+0.004 ms cpu, 31->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 50 @27.960s 0%: 0.043+9.4+0.004 ms clock, 0.043+1.3/2.4/0.88+0.004 ms cpu, 31->32->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 51 @28.459s 0%: 0.039+14+0.005 ms clock, 0.039+1.6/3.0/3.1+0.005 ms cpu, 29->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 52 @29.050s 0%: 0.050+17+0.004 ms clock, 0.050+1.0/4.8/0+0.004 ms cpu, 31->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 53 @29.561s 0%: 0.081+8.5+0.005 ms clock, 0.081+1.5/1.9/1.8+0.005 ms cpu, 31->31->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 54 @30.058s 0%: 0.043+14+0.004 ms clock, 0.043+1.1/3.1/2.8+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 55 @30.655s 0%: 0.042+15+0.004 ms clock, 0.042+1.5/4.6/0+0.004 ms cpu, 32->33->16 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 56 @31.163s 0%: 0.037+11+0.004 ms clock, 0.037+1.4/1.6/5.4+0.004 ms cpu, 31->31->17 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 57 @31.761s 0%: 0.041+25+0.004 ms clock, 0.041+2.1/6.7/0+0.004 ms cpu, 32->34->19 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 58 @32.371s 0%: 0.042+15+0.005 ms clock, 0.042+1.9/3.5/4.5+0.005 ms cpu, 36->37->18 MB, 39 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 59 @32.956s 0%: 0.042+27+0.004 ms clock, 0.042+0.52/6.8/0.30+0.004 ms cpu, 34->36->17 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 60 @33.553s 0%: 0.076+20+0.004 ms clock, 0.076+0.99/5.2/0+0.004 ms cpu, 33->34->17 MB, 36 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 61 @34.077s 0%: 0.038+8.6+0.006 ms clock, 0.038+0.11/1.3/4.1+0.006 ms cpu, 32->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 62 @34.559s 0%: 0.039+12+0.004 ms clock, 0.039+1.4/2.7/3.3+0.004 ms cpu, 28->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 63 @35.154s 0%: 0.041+17+0.004 ms clock, 0.041+1.4/4.8/0+0.004 ms cpu, 32->34->17 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 64 @35.754s 0%: 0.042+15+0.005 ms clock, 0.042+1.7/4.4/0+0.005 ms cpu, 32->34->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 65 @36.262s 0%: 0.042+7.6+0.004 ms clock, 0.042+1.2/1.3/2.6+0.004 ms cpu, 31->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 66 @36.761s 0%: 0.045+12+0.004 ms clock, 0.045+1.2/2.1/4.6+0.004 ms cpu, 28->29->16 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 67 @37.263s 0%: 0.041+6.3+0.004 ms clock, 0.041+0.87/0.75/3.8+0.004 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 68 @37.760s 0%: 0.040+12+0.004 ms clock, 0.040+1.4/3.1/2.8+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 69 @38.350s 0%: 0.040+15+0.005 ms clock, 0.040+1.3/4.4/0+0.005 ms cpu, 31->32->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 70 @38.859s 0%: 0.040+9.6+0.004 ms clock, 0.040+1.9/2.6/0+0.004 ms cpu, 31->31->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 71 @39.360s 0%: 0.040+12+0.004 ms clock, 0.040+1.5/2.8/3.0+0.004 ms cpu, 29->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 72 @39.953s 0%: 0.044+17+0.004 ms clock, 0.044+1.5/4.5/0+0.004 ms cpu, 32->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 73 @40.462s 0%: 0.041+7.3+0.004 ms clock, 0.041+1.2/1.5/2.3+0.004 ms cpu, 31->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 74 @40.960s 0%: 0.040+12+0.004 ms clock, 0.040+1.5/2.6/3.3+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 75 @41.470s 0%: 0.036+14+0.006 ms clock, 0.036+1.5/1.7/7.8+0.006 ms cpu, 31->31->19 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 76 @42.066s 0%: 0.047+21+0.004 ms clock, 0.047+2.1/6.4/0.69+0.004 ms cpu, 34->36->19 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 77 @42.657s 0%: 0.041+28+0.005 ms clock, 0.041+0.25/8.1/0.23+0.005 ms cpu, 35->36->18 MB, 39 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 78 @43.259s 0%: 0.042+28+0.005 ms clock, 0.042+0.31/7.9/0.64+0.005 ms cpu, 34->35->17 MB, 37 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 79 @43.857s 0%: 0.042+19+0.005 ms clock, 0.042+1.8/4.8/0+0.005 ms cpu, 33->34->17 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 80 @44.453s 0%: 0.042+15+0.004 ms clock, 0.042+1.6/4.5/0+0.004 ms cpu, 32->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 81 @45.050s 0%: 0.041+15+0.004 ms clock, 0.041+1.4/4.5/0+0.004 ms cpu, 31->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 82 @45.557s 0%: 0.039+11+0.004 ms clock, 0.039+1.3/3.0/0+0.004 ms cpu, 31->32->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 83 @46.061s 0%: 0.040+10+0.004 ms clock, 0.040+1.4/1.7/4.7+0.004 ms cpu, 29->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 84 @46.561s 0%: 0.041+7.6+0.004 ms clock, 0.041+0.97/1.5/2.5+0.004 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:33.938Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "5.882363779s"}
+2026-12-01T18:15:33.941Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "2.865304275s"}
+2026-12-01T18:15:34.140Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "3.884655417s"}
+2026-12-01T18:15:34.143Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "5.376815114s"}
+gc 85 @47.060s 0%: 0.046+24+0.006 ms clock, 0.046+1.4/2.9/14+0.006 ms cpu, 28->29->24 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:34.342Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "4.286130114s"}
+2026-12-01T18:15:34.345Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "4.042818499s"}
+2026-12-01T18:15:34.543Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "3.424455719s"}
+2026-12-01T18:15:34.547Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "7.299099471s"}
+2026-12-01T18:15:34.746Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "5.532600113s"}
+2026-12-01T18:15:34.749Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "7.462302215s"}
+gc 86 @47.753s 1%: 0.040+129+0.006 ms clock, 0.040+2.6/66/20+0.006 ms cpu, 42->47->41 MB, 49 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 87 @48.956s 1%: 0.047+210+0.005 ms clock, 0.047+3.0/49/121+0.005 ms cpu, 71->75->62 MB, 83 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 88 @50.663s 1%: 0.043+400+0.006 ms clock, 0.043+1.9/94/221+0.006 ms cpu, 108->118->101 MB, 125 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 89 @53.064s 1%: 0.044+701+0.006 ms clock, 0.044+3.8/174/213+0.006 ms cpu, 160->178->155 MB, 184 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 90 @54.352s 2%: 0.073+612+0.007 ms clock, 0.073+249/157/0+0.007 ms cpu, 173->184->171 MB, 181 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:42.300Z	info	memorylimiter@v0.139.0/memorylimiter.go:202	Memory usage is above soft limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 176}
+gc 91 @54.999s 3%: 0.031+580+0.005 ms clock, 0.031+345/151/0+0.005 ms cpu, 176->180->175 MB, 178 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 92 @55.585s 3%: 0.024+786+0.006 ms clock, 0.024+242/206/0+0.006 ms cpu, 176->192->189 MB, 175 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:43.613Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 190}
+2026-12-01T18:15:43.613Z	warn	memorylimiter@v0.139.0/memorylimiter.go:210	Memory usage is above soft limit. Refusing data.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 190}
+gc 93 @56.377s 4%: 0.026+817+0.006 ms clock, 0.026+250/212/0+0.006 ms cpu, 189->208->203 MB, 189 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 94 @57.201s 5%: 0.028+881+0.005 ms clock, 0.028+434/222/0+0.005 ms cpu, 203->223->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:45.784Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "6.210485135s"}
+2026-12-01T18:15:45.901Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "11.656806388s"}
+gc 95 @58.091s 6%: 0.026+805+0.004 ms clock, 0.026+342/212/0+0.004 ms cpu, 203->223->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:46.378Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "11.490659231s"}
+gc 96 @58.955s 7%: 0.026+815+0.006 ms clock, 0.026+294/207/0+0.006 ms cpu, 203->225->206 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:47.289Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 212}
+2026-12-01T18:15:47.400Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "8.077583649s"}
+gc 97 @59.779s 7%: 0.034+801+0.005 ms clock, 0.034+249/202/0+0.005 ms cpu, 206->226->204 MB, 206 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:47.902Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "13.477924378s"}
+2026-12-01T18:15:48.103Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "10.875847757s"}
+gc 98 @60.587s 8%: 0.025+804+0.005 ms clock, 0.025+283/217/0+0.005 ms cpu, 204->225->205 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:48.705Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 205}
+gc 99 @61.399s 9%: 0.026+802+0.004 ms clock, 0.026+218/239/0+0.004 ms cpu, 205->225->203 MB, 205 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 100 @62.256s 9%: 0.028+745+0.004 ms clock, 0.028+161/193/0+0.004 ms cpu, 203->224->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:50.388Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "5.781468076s"}
+2026-12-01T18:15:50.701Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "10.179352261s"}
+gc 101 @63.057s 10%: 0.027+744+0.006 ms clock, 0.027+164/195/0+0.006 ms cpu, 203->223->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 102 @63.857s 10%: 0.035+805+0.005 ms clock, 0.035+266/197/0+0.005 ms cpu, 203->222->204 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:52.102Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "18.430038508s"}
+2026-12-01T18:15:52.294Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 212}
+2026-12-01T18:15:52.377Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "22.787801833s"}
+gc 103 @64.670s 11%: 0.026+822+0.004 ms clock, 0.026+275/241/0+0.004 ms cpu, 204->224->203 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 104 @65.499s 12%: 0.037+865+0.006 ms clock, 0.037+292/221/0+0.006 ms cpu, 203->222->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:53.612Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 204}
+gc 105 @66.373s 12%: 0.027+898+0.006 ms clock, 0.027+435/234/0+0.006 ms cpu, 203->228->207 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 106 @67.279s 13%: 0.029+819+0.005 ms clock, 0.029+262/207/0+0.005 ms cpu, 207->227->204 MB, 207 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 107 @68.154s 13%: 0.027+804+0.004 ms clock, 0.027+266/244/0+0.004 ms cpu, 204->225->203 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:56.396Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "10.65831156s"}
+gc 108 @68.966s 14%: 0.030+795+0.006 ms clock, 0.030+235/216/0+0.006 ms cpu, 203->224->204 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:57.276Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 210}
+2026-12-01T18:15:57.711Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "22.49777246s"}
+gc 109 @69.769s 14%: 0.031+818+0.005 ms clock, 0.031+288/208/0+0.005 ms cpu, 204->224->204 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:58.006Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "13.746469543s"}
+gc 110 @70.595s 15%: 0.026+871+0.004 ms clock, 0.026+268/259/0+0.004 ms cpu, 204->224->204 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:15:58.785Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 206}
+2026-12-01T18:15:59.105Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "18.392957802s"}
+gc 111 @71.474s 15%: 0.033+816+0.005 ms clock, 0.033+255/206/0+0.005 ms cpu, 204->224->202 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 112 @72.298s 16%: 0.027+796+0.005 ms clock, 0.027+298/200/0+0.005 ms cpu, 202->224->204 MB, 202 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:01.091Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "13.105532182s"}
+gc 113 @73.154s 16%: 0.045+811+0.006 ms clock, 0.045+264/243/0+0.006 ms cpu, 204->226->204 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:01.423Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "16.989689648s"}
+gc 114 @73.973s 17%: 0.025+817+0.005 ms clock, 0.025+177/243/0+0.005 ms cpu, 204->224->204 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:02.291Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 208}
+gc 115 @74.798s 17%: 0.027+866+0.005 ms clock, 0.027+303/265/0+0.005 ms cpu, 204->224->203 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 116 @75.672s 18%: 0.032+797+0.005 ms clock, 0.032+249/200/0+0.005 ms cpu, 203->223->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:03.802Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 204}
+gc 117 @76.476s 18%: 0.027+803+0.006 ms clock, 0.027+289/209/0+0.006 ms cpu, 203->224->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 118 @77.287s 19%: 0.031+802+0.006 ms clock, 0.031+307/201/0.47+0.006 ms cpu, 203->224->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 119 @78.096s 19%: 0.026+799+0.006 ms clock, 0.026+305/196/0+0.006 ms cpu, 203->223->204 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 120 @78.903s 20%: 0.029+784+0.006 ms clock, 0.029+249/205/0+0.006 ms cpu, 204->223->201 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:07.218Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "25.159846922s"}
+2026-12-01T18:16:07.276Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 210}
+gc 121 @79.695s 20%: 0.030+801+0.004 ms clock, 0.030+243/209/0+0.004 ms cpu, 201->221->202 MB, 201 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 122 @80.504s 20%: 0.026+787+0.006 ms clock, 0.026+346/204/0+0.006 ms cpu, 202->222->203 MB, 202 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:08.602Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 204}
+gc 123 @81.299s 21%: 0.030+801+0.007 ms clock, 0.030+226/208/0+0.007 ms cpu, 203->223->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 124 @82.156s 21%: 0.040+798+0.005 ms clock, 0.040+355/195/0+0.005 ms cpu, 203->224->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:10.777Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "17.677669611s"}
+gc 125 @82.962s 22%: 0.027+799+0.005 ms clock, 0.027+267/242/0+0.005 ms cpu, 203->223->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 126 @83.768s 22%: 0.030+822+0.005 ms clock, 0.030+241/214/0+0.005 ms cpu, 203->225->206 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:11.908Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "16.405879951s"}
+2026-12-01T18:16:12.290Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 217}
+2026-12-01T18:16:12.600Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "37.097810029s"}
+gc 127 @84.598s 22%: 0.029+790+0.006 ms clock, 0.029+97/205/0+0.006 ms cpu, 206->226->203 MB, 206 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 128 @85.395s 23%: 0.026+861+0.005 ms clock, 0.026+407/204/0+0.005 ms cpu, 203->224->205 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:13.515Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 206}
+2026-12-01T18:16:14.281Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "20.995947271s"}
+gc 129 @86.264s 23%: 0.031+808+0.004 ms clock, 0.031+241/247/0+0.004 ms cpu, 205->225->203 MB, 205 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 130 @87.079s 23%: 0.026+814+0.005 ms clock, 0.026+292/214/0+0.005 ms cpu, 203->224->205 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:15.214Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "18.601012469s"}
+gc 131 @87.901s 24%: 0.026+856+0.005 ms clock, 0.026+357/252/0+0.005 ms cpu, 205->226->203 MB, 205 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 132 @88.765s 24%: 0.033+813+0.005 ms clock, 0.033+447/204/0+0.005 ms cpu, 203->226->205 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:17.288Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 216}
+2026-12-01T18:16:17.596Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "21.473835788s"}
+gc 133 @89.585s 24%: 0.033+870+0.005 ms clock, 0.033+255/212/0+0.005 ms cpu, 205->226->202 MB, 205 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:18.497Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "36.753113378s"}
+gc 134 @90.464s 25%: 0.027+819+0.005 ms clock, 0.027+311/206/0+0.005 ms cpu, 202->223->203 MB, 202 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:18.610Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 205}
+gc 135 @91.291s 25%: 0.025+863+0.004 ms clock, 0.025+222/237/0+0.004 ms cpu, 203->224->204 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:19.877Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "34.509943637s"}
+gc 136 @92.162s 25%: 0.026+800+0.006 ms clock, 0.026+294/204/0+0.006 ms cpu, 204->224->203 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:20.389Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "19.337939628s"}
+gc 137 @92.970s 26%: 0.039+801+0.006 ms clock, 0.039+180/206/0+0.006 ms cpu, 203->222->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 138 @93.779s 26%: 0.032+800+0.006 ms clock, 0.032+298/208/0+0.006 ms cpu, 203->223->204 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:22.276Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 215}
+gc 139 @94.587s 26%: 0.031+816+0.006 ms clock, 0.031+296/205/0+0.006 ms cpu, 204->227->205 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 140 @95.459s 26%: 0.032+799+0.005 ms clock, 0.032+204/200/0+0.005 ms cpu, 205->225->203 MB, 205 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:23.498Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 203}
+gc 141 @96.265s 27%: 0.027+796+0.006 ms clock, 0.027+206/200/0+0.006 ms cpu, 203->222->202 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 142 @97.069s 27%: 0.025+804+0.006 ms clock, 0.025+328/239/0+0.006 ms cpu, 202->222->202 MB, 202 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 143 @97.884s 27%: 0.042+884+0.005 ms clock, 0.042+442/218/0+0.005 ms cpu, 202->227->207 MB, 202 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 144 @98.775s 28%: 0.033+802+0.005 ms clock, 0.033+339/210/0+0.005 ms cpu, 207->229->204 MB, 207 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:27.276Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 215}
+gc 145 @99.585s 28%: 0.034+807+0.005 ms clock, 0.034+304/200/0+0.005 ms cpu, 204->226->204 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:28.426Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "31.49221662s"}
+gc 146 @100.400s 28%: 0.031+860+0.007 ms clock, 0.031+344/211/0+0.007 ms cpu, 204->225->204 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:28.603Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 207}
+2026-12-01T18:16:28.788Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "35.424728342s"}
+gc 147 @101.268s 28%: 0.026+800+0.005 ms clock, 0.026+293/205/0+0.005 ms cpu, 204->226->205 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 148 @102.075s 29%: 0.026+797+0.004 ms clock, 0.026+252/201/0+0.004 ms cpu, 205->225->204 MB, 205 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 149 @102.880s 29%: 0.031+802+0.006 ms clock, 0.031+250/207/0+0.006 ms cpu, 204->224->203 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 150 @103.691s 29%: 0.028+864+0.005 ms clock, 0.028+348/205/0+0.005 ms cpu, 203->225->204 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:32.294Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 220}
+2026-12-01T18:16:32.419Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "22.886328754s"}
+gc 151 @104.562s 29%: 0.033+818+0.005 ms clock, 0.033+345/206/0+0.005 ms cpu, 204->227->206 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 152 @105.388s 30%: 0.026+809+0.006 ms clock, 0.026+299/204/0+0.006 ms cpu, 206->228->205 MB, 206 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:33.505Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 207}
+2026-12-01T18:16:33.907Z	info	internal/retry_sender.go:133	Exporting failed. Will retry the request after interval.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.id": "otlp", "otelcol.component.kind": "exporter", "otelcol.signal": "traces", "error": "rpc error: code = Unavailable desc = sink stalled", "interval": "20.853415853s"}
+gc 153 @106.254s 30%: 0.036+804+0.005 ms clock, 0.036+359/194/0+0.005 ms cpu, 205->227->204 MB, 205 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 154 @107.065s 30%: 0.031+796+0.005 ms clock, 0.031+269/240/0+0.005 ms cpu, 204->224->203 MB, 204 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 155 @107.870s 30%: 0.031+806+0.005 ms clock, 0.031+192/205/0+0.005 ms cpu, 203->223->203 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 156 @108.684s 31%: 0.029+796+0.005 ms clock, 0.029+241/199/0+0.005 ms cpu, 203->223->195 MB, 203 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:37.312Z	warn	memorylimiter@v0.139.0/memorylimiter.go:193	Memory usage is above hard limit. Forcing a GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 208}
+gc 157 @109.489s 31%: 0.027+767+0.006 ms clock, 0.027+86/183/0+0.006 ms cpu, 195->214->182 MB, 195 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 158 @110.264s 31%: 0.038+626+0.004 ms clock, 0.038+198/156/0+0.004 ms cpu, 182->200->173 MB, 182 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:38.218Z	info	memorylimiter@v0.139.0/memorylimiter.go:168	Memory usage after GC.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 174}
+gc 159 @110.897s 31%: 0.023+683+0.005 ms clock, 0.023+195/206/0+0.005 ms cpu, 173->189->166 MB, 173 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 160 @111.587s 31%: 0.025+699+0.006 ms clock, 0.025+171/212/0+0.006 ms cpu, 166->189->161 MB, 169 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 161 @112.359s 31%: 0.034+338+0.005 ms clock, 0.034+177/85/0+0.005 ms cpu, 164->166->126 MB, 166 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 162 @113.452s 31%: 0.049+32+0.004 ms clock, 0.049+13/9.4/0+0.004 ms cpu, 156->158->34 MB, 169 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 163 @114.362s 31%: 0.042+22+0.005 ms clock, 0.042+0.085/1.2/20+0.005 ms cpu, 60->60->24 MB, 68 MB goal, 0 MB stacks, 0 MB globals, 1 P
+2026-12-01T18:16:42.237Z	info	memorylimiter@v0.139.0/memorylimiter.go:183	Memory usage back within limits. Resuming normal operation.	{"resource": {"service.instance.id": "fbb1789c-0142-4de6-84cc-7ac52a19f7a5", "service.name": "prioritycol", "service.version": "0.139.0-dev"}, "otelcol.component.kind": "processor", "cur_mem_mib": 40}
+gc 164 @115.055s 31%: 0.043+35+0.006 ms clock, 0.043+2.7/7.0/12+0.006 ms cpu, 42->44->26 MB, 49 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 165 @115.750s 30%: 0.052+47+0.006 ms clock, 0.052+2.5/9.5/11+0.006 ms cpu, 46->48->29 MB, 54 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 166 @116.557s 30%: 0.045+38+0.005 ms clock, 0.045+1.9/7.3/15+0.005 ms cpu, 51->53->29 MB, 60 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 167 @117.354s 30%: 0.043+40+0.005 ms clock, 0.043+2.4/9.2/11+0.005 ms cpu, 50->52->29 MB, 59 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 168 @118.158s 30%: 0.042+35+0.006 ms clock, 0.042+2.0/6.7/15+0.006 ms cpu, 50->51->28 MB, 59 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 169 @118.963s 30%: 0.042+26+0.006 ms clock, 0.042+1.6/7.0/16+0.006 ms cpu, 51->51->28 MB, 58 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 170 @119.765s 29%: 0.043+34+0.006 ms clock, 0.043+2.9/8.8/16+0.006 ms cpu, 51->51->31 MB, 57 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 171 @120.751s 29%: 0.052+102+0.005 ms clock, 0.052+5.3/13/59+0.005 ms cpu, 57->60->31 MB, 63 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 172 @121.559s 29%: 0.046+37+0.005 ms clock, 0.046+0.96/9.6/15+0.005 ms cpu, 53->54->30 MB, 63 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 173 @122.356s 29%: 0.044+40+0.005 ms clock, 0.044+2.6/9.9/12+0.005 ms cpu, 51->53->29 MB, 60 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 174 @123.157s 29%: 0.042+29+0.005 ms clock, 0.042+2.3/6.8/11+0.005 ms cpu, 51->52->26 MB, 60 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 175 @123.861s 28%: 0.064+30+0.006 ms clock, 0.064+1.7/5.9/14+0.006 ms cpu, 46->47->26 MB, 54 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 176 @124.557s 28%: 0.039+31+0.006 ms clock, 0.039+2.6/5.2/14+0.006 ms cpu, 45->46->27 MB, 52 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 177 @125.378s 28%: 0.041+27+0.005 ms clock, 0.041+0.42/4.5/18+0.005 ms cpu, 50->50->26 MB, 54 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 178 @126.163s 28%: 0.043+23+0.005 ms clock, 0.043+1.2/3.4/17+0.005 ms cpu, 49->49->26 MB, 54 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 179 @126.961s 28%: 0.042+25+0.006 ms clock, 0.042+2.2/5.0/14+0.006 ms cpu, 49->49->26 MB, 53 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 180 @127.760s 28%: 0.043+21+0.006 ms clock, 0.043+2.3/2.7/12+0.006 ms cpu, 49->50->23 MB, 54 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 181 @128.467s 27%: 0.041+17+0.005 ms clock, 0.041+1.7/3.4/10+0.005 ms cpu, 43->43->22 MB, 46 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 182 @129.254s 27%: 0.043+29+0.004 ms clock, 0.043+5.4/7.9/0+0.004 ms cpu, 42->44->21 MB, 44 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 183 @129.950s 27%: 0.043+22+0.004 ms clock, 0.043+3.2/5.5/0+0.004 ms cpu, 39->41->19 MB, 42 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 184 @130.551s 27%: 0.044+25+0.004 ms clock, 0.044+1.8/6.7/0.81+0.004 ms cpu, 35->37->19 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 185 @131.161s 27%: 0.040+14+0.005 ms clock, 0.040+1.1/2.2/7.1+0.005 ms cpu, 36->36->19 MB, 40 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 186 @131.751s 27%: 0.044+27+0.004 ms clock, 0.044+2.6/7.0/0+0.004 ms cpu, 34->36->19 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 187 @132.359s 27%: 0.043+17+0.005 ms clock, 0.043+1.8/3.4/5.5+0.005 ms cpu, 36->36->19 MB, 39 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 188 @132.951s 27%: 0.041+17+0.004 ms clock, 0.041+1.7/5.3/0+0.004 ms cpu, 34->35->17 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 189 @133.512s 26%: 0.043+19+0.009 ms clock, 0.043+0.80/2.6/10+0.009 ms cpu, 32->33->19 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 190 @134.057s 26%: 0.041+23+0.005 ms clock, 0.041+1.7/4.9/4.4+0.005 ms cpu, 35->36->20 MB, 40 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 191 @134.656s 26%: 0.043+22+0.005 ms clock, 0.043+2.2/5.1/3.8+0.005 ms cpu, 36->37->20 MB, 40 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 192 @135.263s 26%: 0.042+15+0.006 ms clock, 0.042+1.2/0.82/12+0.006 ms cpu, 37->37->19 MB, 40 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 193 @135.857s 26%: 0.043+19+0.005 ms clock, 0.043+2.2/4.5/3.9+0.005 ms cpu, 35->37->20 MB, 39 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 194 @136.550s 26%: 0.060+34+0.004 ms clock, 0.060+2.1/9.8/0+0.004 ms cpu, 37->39->21 MB, 40 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 195 @137.256s 26%: 0.045+16+0.004 ms clock, 0.045+1.9/4.4/0+0.004 ms cpu, 40->41->16 MB, 44 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 196 @137.770s 26%: 0.040+13+0.006 ms clock, 0.040+1.9/1.7/6.8+0.006 ms cpu, 31->31->18 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 197 @138.363s 26%: 0.049+21+0.004 ms clock, 0.049+2.0/5.1/1.3+0.004 ms cpu, 34->35->18 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 198 @138.956s 25%: 0.044+25+0.005 ms clock, 0.044+0.49/7.3/0+0.005 ms cpu, 34->35->17 MB, 37 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 199 @139.554s 25%: 0.040+19+0.005 ms clock, 0.040+1.0/5.4/0+0.005 ms cpu, 33->34->17 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 200 @140.063s 25%: 0.043+6.9+0.004 ms clock, 0.043+1.2/1.2/2.8+0.004 ms cpu, 32->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 201 @140.562s 25%: 0.042+9.9+0.005 ms clock, 0.042+1.8/1.3/4.8+0.005 ms cpu, 29->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 202 @141.151s 25%: 0.053+17+0.004 ms clock, 0.053+1.7/4.8/0+0.004 ms cpu, 31->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 203 @141.662s 25%: 0.045+12+0.004 ms clock, 0.045+1.1/3.8/0.20+0.004 ms cpu, 31->32->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 204 @142.163s 25%: 0.043+9.2+0.005 ms clock, 0.043+1.2/1.1/6.0+0.005 ms cpu, 29->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 205 @142.684s 25%: 0.037+9.9+0.006 ms clock, 0.037+0.25/1.8/3.7+0.006 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 206 @143.160s 25%: 0.042+11+0.005 ms clock, 0.042+1.6/1.8/4.4+0.005 ms cpu, 29->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 207 @143.750s 25%: 0.043+17+0.005 ms clock, 0.043+1.4/4.5/0+0.005 ms cpu, 32->33->16 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 208 @144.261s 24%: 0.051+7.5+0.004 ms clock, 0.051+1.1/1.3/2.5+0.004 ms cpu, 31->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 209 @144.758s 24%: 0.040+15+0.004 ms clock, 0.040+1.6/3.8/2.5+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 210 @145.354s 24%: 0.044+17+0.004 ms clock, 0.044+1.6/4.7/0+0.004 ms cpu, 32->33->17 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 211 @145.865s 24%: 0.050+7.1+0.006 ms clock, 0.050+1.4/1.2/2.8+0.006 ms cpu, 32->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 212 @146.361s 24%: 0.043+12+0.004 ms clock, 0.043+1.4/1.9/4.8+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 213 @146.949s 24%: 0.059+16+0.005 ms clock, 0.059+1.0/4.7/0+0.005 ms cpu, 31->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 214 @147.466s 24%: 0.040+17+0.005 ms clock, 0.040+2.4/3.8/4.6+0.005 ms cpu, 31->32->19 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 215 @148.069s 24%: 0.046+20+0.004 ms clock, 0.046+2.3/4.7/2.8+0.004 ms cpu, 35->36->19 MB, 39 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 216 @148.667s 24%: 0.039+15+0.005 ms clock, 0.039+0.18/3.3/6.0+0.005 ms cpu, 36->36->17 MB, 39 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 217 @149.252s 24%: 0.041+19+0.005 ms clock, 0.041+1.2/5.1/0+0.005 ms cpu, 33->34->17 MB, 36 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 218 @149.794s 24%: 0.040+9.9+0.006 ms clock, 0.040+0.20/1.7/4.0+0.006 ms cpu, 32->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 219 @150.262s 24%: 0.042+10+0.005 ms clock, 0.042+1.1/1.1/5.6+0.005 ms cpu, 29->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 220 @150.852s 23%: 0.048+16+0.004 ms clock, 0.048+1.6/4.8/0+0.004 ms cpu, 32->33->17 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 221 @151.450s 23%: 0.045+20+0.005 ms clock, 0.045+1.6/5.0/0+0.005 ms cpu, 32->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 222 @151.958s 23%: 0.047+11+0.005 ms clock, 0.047+0.96/2.7/1.0+0.005 ms cpu, 31->32->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 223 @152.462s 23%: 0.038+10+0.005 ms clock, 0.038+1.4/1.2/5.4+0.005 ms cpu, 29->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 224 @152.961s 23%: 0.043+8.1+0.004 ms clock, 0.043+0.96/1.7/2.3+0.004 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 225 @153.460s 23%: 0.041+11+0.004 ms clock, 0.041+1.7/2.7/3.0+0.004 ms cpu, 28->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 226 @153.963s 23%: 0.042+7.0+0.005 ms clock, 0.042+1.1/1.0/3.3+0.005 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 227 @154.461s 23%: 0.040+14+0.006 ms clock, 0.040+2.8/2.9/4.5+0.006 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 228 @155.054s 23%: 0.045+17+0.004 ms clock, 0.045+2.2/4.2/0+0.004 ms cpu, 32->34->17 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 229 @155.651s 23%: 0.042+19+0.004 ms clock, 0.042+1.3/5.3/0+0.004 ms cpu, 32->34->16 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 230 @156.161s 23%: 0.056+8.6+0.004 ms clock, 0.056+1.8/2.1/1.3+0.004 ms cpu, 32->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 231 @156.663s 23%: 0.041+11+0.005 ms clock, 0.041+1.6/2.6/3.5+0.005 ms cpu, 28->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 232 @157.164s 23%: 0.038+15+0.006 ms clock, 0.038+1.4/2.0/7.8+0.006 ms cpu, 31->31->19 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 233 @157.766s 22%: 0.041+20+0.005 ms clock, 0.041+2.6/4.9/2.2+0.005 ms cpu, 34->36->19 MB, 39 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 234 @158.368s 22%: 0.040+18+0.004 ms clock, 0.040+2.4/5.0/1.9+0.004 ms cpu, 35->37->19 MB, 39 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 235 @158.956s 22%: 0.041+26+0.004 ms clock, 0.041+0.36/6.7/0.97+0.004 ms cpu, 35->36->18 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 236 @159.556s 22%: 0.048+19+0.005 ms clock, 0.048+1.0/5.8/0+0.005 ms cpu, 33->34->17 MB, 36 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 237 @160.149s 22%: 0.043+18+0.004 ms clock, 0.043+1.3/4.6/0+0.004 ms cpu, 32->33->17 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 238 @160.663s 22%: 0.043+6.6+0.004 ms clock, 0.043+0.97/1.0/3.3+0.004 ms cpu, 32->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 239 @161.157s 22%: 0.043+16+0.004 ms clock, 0.043+1.7/3.7/1.4+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 240 @161.754s 22%: 0.042+19+0.004 ms clock, 0.042+1.5/4.9/0+0.004 ms cpu, 32->34->17 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 241 @162.351s 22%: 0.047+15+0.005 ms clock, 0.047+1.4/4.6/0+0.005 ms cpu, 32->33->16 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 242 @162.860s 22%: 0.044+8.8+0.004 ms clock, 0.044+1.3/2.1/1.4+0.004 ms cpu, 31->31->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 243 @163.357s 22%: 0.041+16+0.004 ms clock, 0.041+1.9/3.8/2.0+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 244 @163.954s 22%: 0.047+19+0.004 ms clock, 0.047+1.6/5.1/0+0.004 ms cpu, 32->34->17 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 245 @164.550s 22%: 0.041+20+0.005 ms clock, 0.041+1.2/5.3/0+0.005 ms cpu, 32->34->17 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 246 @165.067s 21%: 0.043+8.6+0.004 ms clock, 0.043+1.3/1.9/2.0+0.004 ms cpu, 32->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 247 @165.561s 21%: 0.044+12+0.005 ms clock, 0.044+1.1/2.2/4.7+0.005 ms cpu, 29->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 248 @166.077s 21%: 0.037+9.6+0.005 ms clock, 0.037+0.39/1.8/3.4+0.005 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 249 @166.559s 21%: 0.042+13+0.004 ms clock, 0.042+1.6/2.7/3.2+0.004 ms cpu, 28->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 250 @167.093s 21%: 0.040+10+0.005 ms clock, 0.040+0.22/1.6/4.4+0.005 ms cpu, 31->32->15 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 251 @167.649s 21%: 0.061+31+0.005 ms clock, 0.061+0.059/9.5/0+0.005 ms cpu, 29->31->18 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 252 @168.255s 21%: 0.046+30+0.005 ms clock, 0.046+0.21/8.2/0+0.005 ms cpu, 35->37->19 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 253 @168.868s 21%: 0.041+10+0.004 ms clock, 0.041+0.18/2.3/6.3+0.004 ms cpu, 36->36->17 MB, 38 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 254 @169.453s 21%: 0.048+20+0.005 ms clock, 0.048+2.1/4.7/0+0.005 ms cpu, 32->34->16 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 255 @170.051s 21%: 0.042+13+0.004 ms clock, 0.042+1.9/3.9/0+0.004 ms cpu, 32->33->16 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 256 @170.556s 21%: 0.044+12+0.004 ms clock, 0.044+0.88/3.1/0+0.004 ms cpu, 30->32->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 257 @171.061s 21%: 0.041+10+0.004 ms clock, 0.041+1.8/1.7/4.2+0.004 ms cpu, 29->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 258 @171.561s 21%: 0.042+7.7+0.004 ms clock, 0.042+1.1/1.3/2.7+0.004 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 259 @172.060s 21%: 0.044+12+0.004 ms clock, 0.044+1.4/2.8/3.2+0.004 ms cpu, 28->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 260 @172.562s 21%: 0.042+7.1+0.004 ms clock, 0.042+1.0/1.2/3.2+0.004 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 261 @173.059s 20%: 0.043+13+0.004 ms clock, 0.043+1.4/3.0/3.0+0.004 ms cpu, 28->29->17 MB, 30 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 262 @173.654s 20%: 0.044+16+0.004 ms clock, 0.044+1.9/4.5/0+0.004 ms cpu, 32->33->17 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 263 @174.206s 20%: 0.038+9.8+0.005 ms clock, 0.038+0.19/1.7/3.9+0.005 ms cpu, 32->32->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 264 @174.661s 20%: 0.042+11+0.005 ms clock, 0.042+1.7/1.9/4.2+0.005 ms cpu, 29->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 265 @175.250s 20%: 0.045+16+0.004 ms clock, 0.045+1.2/4.7/0+0.004 ms cpu, 32->33->16 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 266 @175.761s 20%: 0.13+9.9+0.004 ms clock, 0.13+1.9/2.9/0.26+0.004 ms cpu, 31->32->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 267 @176.260s 20%: 0.044+14+0.005 ms clock, 0.044+1.8/2.7/3.5+0.005 ms cpu, 29->29->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 268 @176.855s 20%: 0.043+18+0.004 ms clock, 0.043+2.4/4.5/0+0.004 ms cpu, 32->34->17 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 269 @177.451s 20%: 0.057+18+0.004 ms clock, 0.057+1.1/4.6/0+0.004 ms cpu, 32->34->17 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 270 @178.050s 20%: 0.051+13+0.004 ms clock, 0.051+1.4/3.5/0+0.004 ms cpu, 32->33->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 271 @178.555s 20%: 0.045+26+0.005 ms clock, 0.045+0.46/7.1/0+0.005 ms cpu, 29->31->17 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 272 @179.150s 20%: 0.044+20+0.004 ms clock, 0.044+1.0/4.9/0+0.004 ms cpu, 32->33->16 MB, 35 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 273 @179.656s 20%: 0.044+12+0.004 ms clock, 0.044+1.0/3.2/0+0.004 ms cpu, 31->32->15 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 274 @180.161s 20%: 0.043+10+0.005 ms clock, 0.043+0.98/1.3/5.5+0.005 ms cpu, 29->29->16 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 275 @180.659s 20%: 0.066+10+0.004 ms clock, 0.066+1.5/2.6/0.81+0.004 ms cpu, 30->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 276 @181.162s 20%: 0.041+10+0.005 ms clock, 0.041+1.3/1.5/4.9+0.005 ms cpu, 29->29->16 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 277 @181.661s 20%: 0.040+8.1+0.005 ms clock, 0.040+1.5/1.8/1.6+0.005 ms cpu, 31->31->15 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 278 @182.161s 19%: 0.051+10+0.005 ms clock, 0.051+1.3/1.5/5.0+0.005 ms cpu, 29->29->16 MB, 31 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 279 @182.750s 19%: 0.045+15+0.004 ms clock, 0.045+1.4/4.5/0+0.004 ms cpu, 31->33->16 MB, 34 MB goal, 0 MB stacks, 0 MB globals, 1 P
+gc 280 @204.667s 17%: 0.053+6.7+0.005 ms clock, 0.053+0.28/1.8/0.71+0.005 ms cpu, 31->31->9 MB, 33 MB goal, 0 MB stacks, 0 MB globals, 1 P

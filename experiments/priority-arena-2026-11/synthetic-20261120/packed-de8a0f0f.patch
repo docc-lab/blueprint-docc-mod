@@ -1,0 +1,1729 @@
+diff --git a/processor/priorityprocessor/priorityarenareceiver/DESIGN.md b/processor/priorityprocessor/priorityarenareceiver/DESIGN.md
+index ccc255c066..d5fde18067 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/DESIGN.md
++++ b/processor/priorityprocessor/priorityarenareceiver/DESIGN.md
+@@ -44,6 +44,11 @@ priorityarena receiver (agents: forward the bytes; gateway: decode and call the
+ * **One arena.** A fixed region, mapped with `mmap` at start and split into 4 KiB blocks, holds every
+   buffered request. Its bookkeeping is int32 arrays, so the GC neither scans nor counts it. The arena
+   is the only place data waits; nothing after the receiver queues.
++* **Packed per class.** Each class appends its requests back to back to its own chain of blocks from
++  the shared pool, and senders take them from the front. A request may span blocks; a block shared
++  by two requests is freed when both are gone. The only unused space is the end of each class's open
++  block, at any load. (Allocating whole blocks per request left 22–31 % of the blocks in use empty
++  under real-work load, and 60–80 % at low load.)
+ * **Exact admission.** Each request is admitted or refused before it is copied, on the blocks it
+   needs:
+   * LP is admitted while the blocks in use stay within the LP limit.
+diff --git a/processor/priorityprocessor/priorityarenareceiver/README.md b/processor/priorityprocessor/priorityarenareceiver/README.md
+index 7577be92b0..f4c67be45c 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/README.md
++++ b/processor/priorityprocessor/priorityarenareceiver/README.md
+@@ -23,8 +23,12 @@ pipeline it replaces, with measurements.
+ 
+ * **Arena.** One region of `memory_mib` (or `memory_percentage` of the container's memory limit),
+   mapped with `mmap` and `MAP_POPULATE`, so it is charged to the container once, at start. It is
+-  split into `block_kib` blocks. A request takes a chain of whole blocks, and all bookkeeping is
+-  int32 arrays the garbage collector never scans.
++  split into `block_kib` blocks, and all bookkeeping is int32 arrays the garbage collector never
++  scans. Each class packs its requests back to back into its own chain of blocks from the shared
++  pool: a request continues in the class's open block and spills into new blocks as needed, so the
++  only unused space is the end of each class's open block. A block counts the requests that touch
++  it and goes back to the pool when the last of them is gone. Requests of one class are placed one
++  at a time, in arrival order, so the queue order is the order in the chain.
+ * **Before reading.** A gRPC tap refuses a request from its headers alone when its class is already
+   over its limit, so a refused request is never read or copied.
+ * **Counting.** A wire scan counts the request's spans and checks its structure (lengths, wire types,
+@@ -69,7 +73,7 @@ retry). Checkpoints are refused with `Unavailable`, which it retries.
+ | `lp_percentage` | 0 | With `memory_percentage`: the share of the container's limit up to which LP is admitted; with `checkpoint_reserve_percentage`, only until the size ratio is known |
+ | `checkpoint_reserve_percentage` | 0 | With `memory_percentage`: set the LP limit from the span sizes. The band for checkpoints alone is this share of the container's limit × max(1, r) |
+ | `size_window` | 30s | How long the span sizes are averaged over (1s–1h) |
+-| `block_kib` | 4 | Allocation unit, 4–1024 KiB. A request wastes half a block on average |
++| `block_kib` | 4 | Allocation unit, 4–1024 KiB |
+ | `lp_limit_percentage` | 90 | Without `memory_percentage`: the share of the arena up to which LP is admitted |
+ | `lp_refusal_code` | `resource_exhausted` | Or `unavailable` |
+ | `mmap` | true | false allocates the arena as a Go slice (tests) |
+@@ -154,6 +158,8 @@ unless named otherwise.
+ ## Limitations
+ 
+ * Requests must be priority-homogeneous. Without the header a request counts as a checkpoint.
++* The entry table allows one queued request per KiB of arena. If requests average less than that,
++  the table fills before the arena: LP is then refused, and checkpoints evict LP for an entry.
+ * Forward mode has no TLS, compression or authentication on the outgoing connection.
+ * Spans refused before reading are counted as requests; their spans are unknown.
+ * The wire scan checks structure, not span contents. Pipeline mode drops requests pdata cannot decode,
+@@ -164,8 +170,8 @@ unless named otherwise.
+ ## Internal checks
+ 
+ The store's bookkeeping is the only record of which blocks hold which request. Accounting errors
+-that input cannot cause (a block freed twice, a chain shorter than its count, more blocks returned by
+-gRPC than lent) stop the process with `priorityarena: invariant broken: ...`, rather than send the
++that input cannot cause (a block released while still referenced, a request whose blocks do not
++cover it, more views returned by gRPC than lent) stop the process with `priorityarena: invariant broken: ...`, rather than send the
+ wrong bytes or leak blocks. Requests and configuration values that do not fit are refused or
+ rejected instead.
+ 
+diff --git a/processor/priorityprocessor/priorityarenareceiver/arena.go b/processor/priorityprocessor/priorityarenareceiver/arena.go
+index 339fce2968..bbd4f31b88 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/arena.go
++++ b/processor/priorityprocessor/priorityarenareceiver/arena.go
+@@ -6,6 +6,9 @@ package priorityarenareceiver // import "github.com/open-telemetry/opentelemetry
+ // Tomislav-RetCtx: the arena holds every buffered request's bytes. It is one region mapped
+ // outside the Go heap and split into equal blocks; it never holds Go pointers, so the garbage
+ // collector neither scans it nor counts it towards the heap. All bookkeeping is int32 indices.
++// The store packs each class's requests back to back into a chain of blocks, so a block can hold
++// the end of one request and the start of the next: ref counts the requests that touch a block
++// (plus the hold of a class on its open block), and the block is free again when that reaches 0.
+ 
+ import "fmt"
+ 
+@@ -14,25 +17,27 @@ const noBlock = -1
+ // maxBlocks bounds the arena so that block and entry indices, counts and their sums stay int32.
+ const maxBlocks = 1 << 30
+ 
++// pieceSlack is how far the capacity of every view lent to gRPC runs past its end. gRPC treats a
++// buffer whose capacity is at most 1 KiB as unpooled and never hands it back, and the store frees
++// blocks only once every view of a send is back. The guard block after the last one backs it.
++const pieceSlack = 2048
++
+ type arena struct {
+-	mem       []byte
++	mem       []byte // nblocks blocks, then a guard block that never holds data
+ 	blockSize int
+ 	nblocks   int32
+ 
+-	// next links the blocks of one entry, or the free list, in order; noBlock ends a chain.
++	// next links the blocks of a class's chain, or of the free list, in order; noBlock ends it.
+ 	next     []int32
++	ref      []int32 // -1: free; otherwise the requests touching the block plus a class's hold
+ 	freeHead int32
+ 	free     int32
+ 
+-	// slices[i] views block i, cut to the bytes it holds; gRPC gets &slices[i] when a block is
+-	// sent, and hands the same pointer back when it is done with it.
+-	slices [][]byte
+-
+ 	mapped bool
+ }
+ 
+-// newArena maps size bytes (rounded down to whole blocks). With useMmap false the region is an
+-// ordinary Go slice, for tests.
++// newArena maps size bytes (rounded down to whole blocks), plus a guard block. With useMmap false
++// the region is an ordinary Go slice, for tests.
+ func newArena(size, blockSize int, useMmap bool) (*arena, error) {
+ 	if blockSize <= 0 || size < blockSize {
+ 		return nil, fmt.Errorf("arena of %d bytes cannot hold a %d-byte block", size, blockSize)
+@@ -41,19 +46,23 @@ func newArena(size, blockSize int, useMmap bool) (*arena, error) {
+ 	if n > maxBlocks {
+ 		return nil, fmt.Errorf("arena of %d blocks is too large", n)
+ 	}
+-	size = n * blockSize
+-	a := &arena{blockSize: blockSize, nblocks: int32(n), next: make([]int32, n), slices: make([][]byte, n)}
++	if blockSize < pieceSlack {
++		return nil, fmt.Errorf("blocks of %d bytes are smaller than the %d-byte guard", blockSize, pieceSlack)
++	}
++	total := (n + 1) * blockSize
++	a := &arena{blockSize: blockSize, nblocks: int32(n), next: make([]int32, n), ref: make([]int32, n)}
+ 	if useMmap {
+-		mem, mapped, err := mapArena(size)
++		mem, mapped, err := mapArena(total)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+ 		a.mem, a.mapped = mem, mapped
+ 	} else {
+-		a.mem = make([]byte, size)
++		a.mem = make([]byte, total)
+ 	}
+ 	for i := range a.next {
+ 		a.next[i] = int32(i + 1)
++		a.ref[i] = -1
+ 	}
+ 	a.next[n-1] = noBlock
+ 	a.freeHead, a.free = 0, int32(n)
+@@ -77,14 +86,22 @@ func (a *arena) blocksFor(size int) int32 {
+ 	return int32((size + a.blockSize - 1) / a.blockSize)
+ }
+ 
+-// alloc takes n blocks off the free list and returns the first; the caller has checked a.free.
++// alloc takes n blocks off the free list as a chain and returns its first block. The blocks
++// start with no references; the caller has checked a.free.
+ func (a *arena) alloc(n int32) int32 {
+ 	if n <= 0 || n > a.free {
+ 		broken("alloc of %d blocks with %d free", n, a.free)
+ 	}
+ 	head := a.freeHead
+ 	last := head
+-	for i := int32(1); i < n; i++ {
++	for i := int32(0); ; i++ {
++		if a.ref[last] != -1 {
++			broken("block %d on the free list has %d references", last, a.ref[last])
++		}
++		a.ref[last] = 0
++		if i == n-1 {
++			break
++		}
+ 		last = a.next[last]
+ 	}
+ 	a.freeHead = a.next[last]
+@@ -93,23 +110,15 @@ func (a *arena) alloc(n int32) int32 {
+ 	return head
+ }
+ 
+-// release puts a chain of n blocks back on the free list.
+-func (a *arena) release(head, n int32) {
+-	if n <= 0 || n > a.nblocks-a.free || head < 0 || head >= a.nblocks {
+-		broken("release of %d blocks from block %d with %d of %d free", n, head, a.free, a.nblocks)
++// releaseOne puts a block nothing references any more back on the free list.
++func (a *arena) releaseOne(blk int32) {
++	if blk < 0 || blk >= a.nblocks || a.ref[blk] != 0 {
++		broken("release of block %d with %d references", blk, a.ref[max(0, min(blk, a.nblocks-1))])
+ 	}
+-	last := head
+-	for i := int32(1); i < n; i++ {
+-		if last = a.next[last]; last == noBlock {
+-			broken("released chain is shorter than its %d blocks", n)
+-		}
+-	}
+-	if a.next[last] != noBlock {
+-		broken("released chain is longer than its %d blocks", n)
+-	}
+-	a.next[last] = a.freeHead
+-	a.freeHead = head
+-	a.free += n
++	a.ref[blk] = -1
++	a.next[blk] = a.freeHead
++	a.freeHead = blk
++	a.free++
+ }
+ 
+ // block returns the whole of block i.
+@@ -118,31 +127,44 @@ func (a *arena) block(i int32) []byte {
+ 	return a.mem[off : off+a.blockSize : off+a.blockSize]
+ }
+ 
+-// fill copies src into the chain starting at head and records how much of each block is used.
+-func (a *arena) fill(head int32, src [][]byte) {
+-	blk, dst := head, a.block(head)
+-	used := 0
++// fill copies src into the chain, starting off bytes into block head.
++func (a *arena) fill(head, off int32, src [][]byte) {
++	blk, dst, used := head, a.block(head), int(off)
+ 	for _, s := range src {
+ 		for len(s) > 0 {
+ 			if used == a.blockSize {
+-				a.slices[blk] = dst[:used]
+ 				if a.next[blk] == noBlock {
+ 					broken("request overran the blocks reserved for it, at block %d", blk)
+ 				}
+-				blk, dst, used = a.next[blk], a.block(a.next[blk]), 0
++				blk, used = a.next[blk], 0
++				dst = a.block(blk)
+ 			}
+ 			n := copy(dst[used:], s)
+ 			used += n
+ 			s = s[n:]
+ 		}
+ 	}
+-	a.slices[blk] = dst[:used]
+ }
+ 
+-// chunks appends the used part of every block in the chain to out.
+-func (a *arena) chunks(head int32, out [][]byte) [][]byte {
+-	for blk := head; blk != noBlock; blk = a.next[blk] {
+-		out = append(out, a.slices[blk])
++// eachPiece calls f with the position in mem and the length of each block's share of the
++// size-byte range that starts off bytes into block head. It follows the chain only as far as the
++// range reaches.
++func (a *arena) eachPiece(head, off int32, size int, f func(start, n int)) {
++	blk, lo := head, int(off)
++	for {
++		n := min(a.blockSize-lo, size)
++		f(int(blk)*a.blockSize+lo, n)
++		if size -= n; size == 0 {
++			return
++		}
++		if blk = a.next[blk]; blk == noBlock {
++			broken("range runs past the end of its chain")
++		}
++		lo = 0
+ 	}
+-	return out
++}
++
++// view is mem[lo:hi] with pieceSlack bytes of capacity past hi.
++func (a *arena) view(lo, hi int) []byte {
++	return a.mem[lo:hi:min(hi+pieceSlack, len(a.mem))]
+ }
+diff --git a/processor/priorityprocessor/priorityarenareceiver/codec.go b/processor/priorityprocessor/priorityarenareceiver/codec.go
+index 1b1e094225..319977a968 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/codec.go
++++ b/processor/priorityprocessor/priorityarenareceiver/codec.go
+@@ -82,7 +82,12 @@ func (in *inbound) admit(data mem.BufferSlice) {
+ 	if spans == 0 {
+ 		return
+ 	}
+-	id, head, code, msg := in.s.reserve(in.hp, size, spans)
++	// Requests of one class are placed, copied and queued one at a time, so each lands right after
++	// the previous one in its class's chain and the queue order is the chain order.
++	intake := &in.s.intake[classOf(in.hp)]
++	intake.Lock()
++	defer intake.Unlock()
++	id, code, msg := in.s.reserve(in.hp, size, spans)
+ 	if code != codes.OK {
+ 		if code == codes.ResourceExhausted && !in.hp {
+ 			code = in.lp
+@@ -90,6 +95,6 @@ func (in *inbound) admit(data mem.BufferSlice) {
+ 		in.code, in.msg = code, msg
+ 		return
+ 	}
+-	in.s.a.fill(head, chunks)
++	in.s.write(id, chunks)
+ 	in.s.commit(id)
+ }
+diff --git a/processor/priorityprocessor/priorityarenareceiver/dispatch.go b/processor/priorityprocessor/priorityarenareceiver/dispatch.go
+index 240f43e7b6..8c2713e6a9 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/dispatch.go
++++ b/processor/priorityprocessor/priorityarenareceiver/dispatch.go
+@@ -119,7 +119,7 @@ func (f *forwarder) send(ctx context.Context, b *batch) outcome {
+ 
+ // gather copies the batch's requests into one buffer; concatenated requests are one request.
+ func (p *pipeliner) gather(b *batch, scratch []byte, chunks *[][]byte) []byte {
+-	*chunks = p.s.chunks(b, (*chunks)[:0])
++	*chunks = p.s.views(b, (*chunks)[:0])
+ 	for _, c := range *chunks {
+ 		scratch = append(scratch, c...)
+ 	}
+@@ -135,7 +135,7 @@ func (p *pipeliner) dropUndecodable(b, bad *batch, chunks *[][]byte) {
+ 	for _, id := range b.ids {
+ 		one := batch{ids: []int32{id}}
+ 		if _, err := u.UnmarshalTraces(p.gather(&one, nil, chunks)); err != nil {
+-			e := &p.s.entries[id]
++			e := p.s.ent(id)
+ 			bad.ids = append(bad.ids, id)
+ 			bad.spans += int(e.spans)
+ 			bad.size += int(e.size)
+diff --git a/processor/priorityprocessor/priorityarenareceiver/docs/design.svg b/processor/priorityprocessor/priorityarenareceiver/docs/design.svg
+index e080c03882..701e694b56 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/docs/design.svg
++++ b/processor/priorityprocessor/priorityarenareceiver/docs/design.svg
+@@ -35,16 +35,16 @@
+ 
+   <rect x="184" y="236" width="190" height="86" rx="6" fill="#f6f8fa" stroke="#8c959f"/>
+   <text x="196" y="255" font-weight="bold">3  Admit</text>
+-  <text x="196" y="271">copy into whole blocks;</text>
+-  <text x="196" y="286">LP below the LP limit,</text>
+-  <text x="196" y="301">checkpoints into free</text>
+-  <text x="196" y="316">blocks or by eviction</text>
++  <text x="196" y="271">packed after the</text>
++  <text x="196" y="286">class's last request;</text>
++  <text x="196" y="301">LP below the LP limit,</text>
++  <text x="196" y="316">checkpoints evict LP</text>
+   <line x1="374" y1="279" x2="391" y2="279" stroke="#57606a" stroke-width="1.5" marker-end="url(#arrow)"/>
+ 
+   <rect x="392" y="96" width="160" height="226" rx="6" fill="#f6f8fa" stroke="#8c959f"/>
+   <text x="472" y="116" text-anchor="middle" font-weight="bold" font-size="13">Arena</text>
+   <text x="472" y="133" text-anchor="middle" font-size="11" fill="#57606a">off-heap (mmap)</text>
+-  <text x="472" y="147" text-anchor="middle" font-size="11" fill="#57606a">4 KiB blocks</text>
++  <text x="472" y="147" text-anchor="middle" font-size="11" fill="#57606a">4 KiB blocks, packed</text>
+   <rect x="406" y="160" width="132" height="50" rx="4" fill="#fbe3cc" stroke="#d9822b"/>
+   <text x="472" y="181" text-anchor="middle" font-weight="bold">checkpoints</text>
+   <text x="472" y="198" text-anchor="middle" font-size="11">FIFO</text>
+diff --git a/processor/priorityprocessor/priorityarenareceiver/invariant_test.go b/processor/priorityprocessor/priorityarenareceiver/invariant_test.go
+index 941e52b4a1..7eb33a8596 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/invariant_test.go
++++ b/processor/priorityprocessor/priorityarenareceiver/invariant_test.go
+@@ -19,7 +19,7 @@ func TestBlocksForNeverOverflows(t *testing.T) {
+ 	for _, size := range []int{10*testBlock + 1, math.MaxInt, -1} {
+ 		require.Equal(t, int32(11), s.a.blocksFor(size), size)
+ 	}
+-	_, _, code, _ := s.reserve(true, 10*testBlock+1, 1)
++	_, code, _ := s.reserve(true, 10*testBlock+1, 1)
+ 	require.Equal(t, codes.ResourceExhausted, code, "a request larger than the arena is refused, even a checkpoint")
+ 	require.Equal(t, int64(1), s.c.hpRefused.Load())
+ 	require.NoError(t, s.check())
+@@ -44,24 +44,26 @@ func TestBrokenAccountingPanics(t *testing.T) {
+ 		s.finish(&b, sent)
+ 		require.Panics(t, func() { s.free(id) })
+ 	})
+-	t.Run("block returned more often than lent", func(t *testing.T) {
++	t.Run("entry returned more often than lent", func(t *testing.T) {
+ 		s := testStore(t, 10, 90)
+-		put(t, s, false, 1)
++		id, _ := put(t, s, false, 1)
+ 		var b batch
+ 		s.take(&b, anyBatch)
+ 		bufs := s.lend(&b)
+ 		require.Len(t, bufs, 1)
+-		head := s.entries[b.ids[0]].head
+-		s.Put(&s.a.slices[head])
+-		require.Panics(t, func() { s.Put(&s.a.slices[head]) })
++		bufs.Free()
++		require.Panics(t, func() { s.returned([]int32{id}) })
+ 	})
+-	t.Run("release with the wrong count", func(t *testing.T) {
++	t.Run("block released while referenced or twice", func(t *testing.T) {
+ 		a, err := newArena(10*testBlock, testBlock, false)
+ 		require.NoError(t, err)
+ 		head := a.alloc(3)
+-		require.Panics(t, func() { a.release(head, 2) }, "chain longer than the count")
+-		require.Panics(t, func() { a.release(head, 4) }, "more than is in use")
+-		require.Panics(t, func() { a.alloc(8) }, "more than is free")
++		a.ref[head] = 1
++		require.Panics(t, func() { a.releaseOne(head) }, "still referenced")
++		a.ref[head] = 0
++		a.releaseOne(head)
++		require.Panics(t, func() { a.releaseOne(head) }, "already free")
++		require.Panics(t, func() { a.alloc(9) }, "more than is free")
+ 	})
+ 	t.Run("adapter band outside the arena", func(t *testing.T) {
+ 		s := testStore(t, 10, 90)
+diff --git a/processor/priorityprocessor/priorityarenareceiver/receiver.go b/processor/priorityprocessor/priorityarenareceiver/receiver.go
+index 5204f353c2..f58de540d6 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/receiver.go
++++ b/processor/priorityprocessor/priorityarenareceiver/receiver.go
+@@ -194,8 +194,8 @@ func (r *arenaReceiver) Shutdown(context.Context) error {
+ 	}
+ 	r.logMetrics("priority_arena_shutdown_metrics")
+ 	// gRPC may still hold blocks of an aborted send; the mapping is then left to the process exit.
+-	for i := range r.store.lent {
+-		if r.store.lent[i].Load() != 0 {
++	for id := int32(0); id < r.store.nextID; id++ {
++		if r.store.lentOf(id).Load() != 0 {
+ 			return nil
+ 		}
+ 	}
+diff --git a/processor/priorityprocessor/priorityarenareceiver/store.go b/processor/priorityprocessor/priorityarenareceiver/store.go
+index 3ddb92b760..5e28eb0512 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/store.go
++++ b/processor/priorityprocessor/priorityarenareceiver/store.go
+@@ -4,19 +4,23 @@
+ package priorityarenareceiver // import "github.com/open-telemetry/opentelemetry-collector-contrib/processor/priorityprocessor/priorityarenareceiver"
+ 
+ // Tomislav-RetCtx: the store queues admitted requests in the arena, one entry per request, in
+-// two FIFOs: checkpoints (HP) and the rest (LP). Admission is decided per request on exact
+-// block counts:
++// two FIFOs: checkpoints (HP) and the rest (LP). Each class packs its requests back to back into
++// its own chain of blocks taken from the shared pool: a request continues in the class's open
++// block and spills into new blocks as needed, so the only unused space is the end of each
++// class's open block. Requests of one class are placed one at a time, in arrival order (intake).
++// Admission is decided per request on exact block counts:
+ //
+-//   - LP is admitted while the blocks in use, of either class, stay within the LP limit. It is
+-//     fixed (lp_percentage), or moved with the checkpoint/LP span size ratio (adapt.go).
+-//   - HP is admitted if there are free blocks; otherwise the newest queued LP is evicted until
+-//     there are. HP is refused only when no queued LP is left to evict.
++//   - LP is admitted while the blocks in use, of either class, plus the blocks it adds stay
++//     within the LP limit. It is fixed (lp_percentage), or moved with the checkpoint/LP span
++//     size ratio (adapt.go).
++//   - HP is admitted if there are enough free blocks; otherwise the newest queued LP is evicted
++//     until there are. HP is refused only when no LP is left to evict.
+ //
+-// Evicted blocks are free at once, so nothing is evicted beyond what a checkpoint needs.
+-// When queued LP is not enough, LP being sent is evicted too: its send is cancelled, its
+-// requests are dropped instead of requeued, and the checkpoint waits (up to roomWait) for
+-// gRPC to hand back the blocks. Blocks gRPC still holds after a send are freed when gRPC
+-// returns the last of them.
++// A block is shared by the requests that touch it and goes back to the pool when the last of
++// them is gone, so evicting a request frees the blocks only it touches. When queued LP is not
++// enough, LP being sent is evicted too: its send is cancelled, its requests are dropped instead
++// of requeued, and the checkpoint waits (up to roomWait) for gRPC to hand back the blocks.
++// Blocks gRPC still holds after a send are freed when gRPC returns the last view of that send.
+ 
+ import (
+ 	"context"
+@@ -25,7 +29,6 @@ import (
+ 	"sync"
+ 	"sync/atomic"
+ 	"time"
+-	"unsafe"
+ 
+ 	"google.golang.org/grpc/codes"
+ 	"google.golang.org/grpc/mem"
+@@ -33,6 +36,19 @@ import (
+ 
+ const noEntry = -1
+ 
++// The two classes, as indices.
++const (
++	hpClass = 0
++	lpClass = 1
++)
++
++func classOf(hp bool) int {
++	if hp {
++		return hpClass
++	}
++	return lpClass
++}
++
+ type entryState uint8
+ 
+ const (
+@@ -40,12 +56,14 @@ const (
+ 	entryFilling
+ 	entryQueued
+ 	entryInflight
+-	entryDead // dropped while gRPC still holds some of its blocks
++	entryDead // dropped while gRPC still holds views of it
+ )
+ 
+ type entry struct {
+-	head    int32
+-	nblocks int32
++	head    int32 // first block
++	off     int32 // where the request starts in it
++	last    int32 // last block
++	nblocks int32 // blocks the request touches
+ 	size    int32
+ 	spans   int32
+ 	hp      bool
+@@ -58,32 +76,50 @@ type entry struct {
+ type fifo struct {
+ 	head, tail int32
+ 	entries    int32
+-	blocks     int32
++	blocks     int32 // blocks the entries touch; a block shared by two entries counts twice
+ 	spans      int64
+ }
+ 
++// stream is where a class appends: its open block and how much of it is used. tail is noBlock
++// when the class has no open block.
++type stream struct {
++	tail, off int32
++}
++
++// entryChunkBits sizes the chunks the entry table grows by. Chunks never move once allocated, so
++// an entry's address is stable for the code that reads it without the lock.
++const entryChunkBits = 12
++
++type entryChunk struct {
++	e    [1 << entryChunkBits]entry
++	lent [1 << entryChunkBits]atomic.Int32 // per entry: sends whose views gRPC still holds
++}
++
+ type store struct {
+-	mu      sync.Mutex
+-	a       *arena
+-	entries []entry
+-	lent    []atomic.Int32 // per entry: blocks gRPC holds
+-	owner   []int32        // per block: the entry it belongs to
+-	slots   []int32        // free entry slots
+-	hp, lp  fifo
+-	lpLimit atomic.Int32 // blocks in use, of either class, up to which LP is admitted
+-	lpUsed  int32        // blocks LP entries hold (being filled, queued, in flight or dead), for the metrics
+-	start   time.Time
++	mu         sync.Mutex
++	intake     [2]sync.Mutex // per class: held while a request is placed, copied and queued
++	a          *arena
++	chunks     []*entryChunk // the entry table; nil until a chunk's first entry is needed
++	maxEntries int32
++	nextID     int32   // entries handed out so far, including freed ones
++	slots      []int32 // freed entry slots
++	hp, lp     fifo
++	streams    [2]stream
++	classBlk   [2]int32     // blocks each class holds (filling, queued, in flight, dead, open)
++	lpLimit    atomic.Int32 // blocks in use, of either class, up to which LP is admitted
++	dead       int32        // entries waiting for gRPC to hand back their views
++	start      time.Time
+ 
+ 	flights     []*flight  // sends holding LP, oldest first
+ 	lpFlightBlk int32      // LP blocks in flights not yet evicted
+-	room        *sync.Cond // broadcast when blocks are freed
++	room        *sync.Cond // broadcast when blocks are freed or a flight settles
+ 	roomWait    time.Duration
+ 
+ 	wake chan struct{}
+ 
+ 	// read without the lock by the pre-decode check and the metrics line
+ 	used        atomic.Int32
+-	lpUsedA     atomic.Int32 // lpUsed
++	lpUsedA     atomic.Int32 // classBlk[lpClass]
+ 	lpQueuedBlk atomic.Int32
+ 	lpFlightA   atomic.Int32 // lpFlightBlk
+ 	usedMax     atomic.Int32
+@@ -106,23 +142,24 @@ type counters struct {
+ 	sends, sendErrors              atomic.Int64 // forward RPCs / pipeline batches
+ 	hpQueuedSpans, lpQueuedSpans   atomic.Int64
+ 	hpQueuedBlocks, lpQueuedBlocks atomic.Int64
+-	hpAdmittedBlk, lpAdmittedBlk   atomic.Int64 // blocks of admitted requests
++	hpAdmittedBlk, lpAdmittedBlk   atomic.Int64 // blocks admitted requests added to the arena
+ 	hpAdmittedB, lpAdmittedB       atomic.Int64 // bytes of admitted requests
+ }
+ 
+ // newStore makes a store whose LP limit is lpLimitPct percent of the arena.
+ func newStore(a *arena, lpLimitPct float64) *store {
+ 	n := a.nblocks
++	// Packed requests share blocks, so the table allows one request per KiB of arena: smaller
++	// requests than that, on average, run out of entries before the arena runs out of blocks.
++	maxEntries := int32(min(int64(n)*int64(max(1, a.blockSize>>10)), math.MaxInt32>>1))
+ 	s := &store{
+-		a: a, entries: make([]entry, n), lent: make([]atomic.Int32, n), owner: make([]int32, n),
+-		slots: make([]int32, n), start: time.Now(), wake: make(chan struct{}, 1),
++		a: a, maxEntries: maxEntries, chunks: make([]*entryChunk, (maxEntries>>entryChunkBits)+1),
++		start: time.Now(), wake: make(chan struct{}, 1),
+ 	}
+ 	s.lpLimit.Store(int32(float64(n) * lpLimitPct / 100))
+-	for i := range s.slots {
+-		s.slots[i] = n - 1 - int32(i)
+-	}
+ 	s.hp = fifo{head: noEntry, tail: noEntry}
+ 	s.lp = fifo{head: noEntry, tail: noEntry}
++	s.streams = [2]stream{{tail: noBlock}, {tail: noBlock}}
+ 	s.room = sync.NewCond(&s.mu)
+ 	s.roomWait = 500 * time.Millisecond
+ 	return s
+@@ -131,13 +168,39 @@ func newStore(a *arena, lpLimitPct float64) *store {
+ // flight is a send that holds LP. A checkpoint short of room can evict it: the send is
+ // cancelled and its LP dropped when it returns, unless it was delivered meanwhile.
+ type flight struct {
+-	lpBlocks int32
++	lpBlocks int32 // blocks its LP touches: about what dropping it frees
+ 	cancel   context.CancelFunc
+ 	evicted  bool
+ }
+ 
+ func (s *store) now() int64 { return int64(time.Since(s.start)) }
+ 
++func (s *store) ent(id int32) *entry {
++	return &s.chunks[id>>entryChunkBits].e[id&(1<<entryChunkBits-1)]
++}
++
++func (s *store) lentOf(id int32) *atomic.Int32 {
++	return &s.chunks[id>>entryChunkBits].lent[id&(1<<entryChunkBits-1)]
++}
++
++// newSlot hands out a free entry, or reports that the table is full. Caller holds the lock.
++func (s *store) newSlot() (int32, bool) {
++	if n := len(s.slots); n > 0 {
++		id := s.slots[n-1]
++		s.slots = s.slots[:n-1]
++		return id, true
++	}
++	if s.nextID == s.maxEntries {
++		return noEntry, false
++	}
++	id := s.nextID
++	s.nextID++
++	if c := id >> entryChunkBits; s.chunks[c] == nil {
++		s.chunks[c] = new(entryChunk)
++	}
++	return id, true
++}
++
+ func (s *store) notify() {
+ 	select {
+ 	case s.wake <- struct{}{}:
+@@ -154,52 +217,137 @@ func (s *store) refuseHPEarly() bool {
+ 	return s.used.Load() >= s.a.nblocks && s.lpQueuedBlk.Load() == 0 && s.lpFlightA.Load() == 0
+ }
+ 
++// placement says how many new blocks a size-byte request of class c needs, given the room left
++// in the class's open block (avail). An open block no request touches any more is reused from its
++// start. Caller holds the lock.
++func (s *store) placement(c, size int) (need, avail int32) {
++	st := &s.streams[c]
++	if st.tail != noBlock {
++		if s.a.ref[st.tail] == 1 { // only the class's hold: nothing in it is live
++			st.off = 0
++		}
++		avail = int32(s.a.blockSize) - st.off
++	}
++	if int(avail) >= size {
++		return 0, avail
++	}
++	bs := s.a.blockSize
++	return int32((size - int(avail) + bs - 1) / bs), avail
++}
++
++// place appends a size-byte request to class c's chain, taking need new blocks, and returns where
++// it starts, its last block and how many blocks it touches. Caller holds the lock and has checked
++// that need blocks are free.
++func (s *store) place(c, size int, need, avail int32) (head, off, last, nb int32) {
++	st := &s.streams[c]
++	fresh := int32(noBlock)
++	if need > 0 {
++		fresh = s.a.alloc(need)
++		s.classBlk[c] += need
++		if st.tail != noBlock {
++			s.a.next[st.tail] = fresh
++		}
++	}
++	if avail > 0 {
++		head, off, nb = st.tail, st.off, need+1
++	} else {
++		head, off, nb = fresh, 0, need
++	}
++	last = head
++	for i := int32(0); ; i++ {
++		s.a.ref[last]++
++		if i == nb-1 {
++			break
++		}
++		last = s.a.next[last]
++	}
++	bs := int32(s.a.blockSize)
++	if need == 0 {
++		st.off += int32(size)
++	} else {
++		if st.tail != noBlock {
++			s.unhold(c, st.tail)
++		}
++		st.tail = last
++		s.a.ref[last]++ // the class's hold on its open block
++		st.off = int32(size) - avail - (need-1)*bs
++	}
++	if st.off == bs { // full: the next request starts a new block
++		s.unhold(c, st.tail)
++		st.tail, st.off = noBlock, 0
++	}
++	return head, off, last, nb
++}
++
++// unhold drops class c's hold on blk, freeing it if nothing else references it.
++func (s *store) unhold(c int, blk int32) {
++	if s.a.ref[blk]--; s.a.ref[blk] == 0 {
++		s.a.releaseOne(blk)
++		s.classBlk[c]--
++	} else if s.a.ref[blk] < 0 {
++		broken("block %d has %d references", blk, s.a.ref[blk])
++	}
++}
++
+ // reserve admits a request of size bytes and spans spans, or says why not. On admission it
+-// returns an entry in the filling state, holding enough blocks for the request.
+-func (s *store) reserve(hp bool, size, spans int) (id, head int32, code codes.Code, msg string) {
++// returns an entry in the filling state, placed at the end of its class's chain. The caller holds
++// the class's intake lock until it has written and committed the entry, so requests of one class
++// are placed one at a time and queued in the order of their place in the chain.
++func (s *store) reserve(hp bool, size, spans int) (id int32, code codes.Code, msg string) {
+ 	if size <= 0 || spans <= 0 {
+ 		broken("reserve of %d bytes holding %d spans", size, spans)
+ 	}
+-	need := s.a.blocksFor(size)
+-	if need > s.a.nblocks || size > math.MaxInt32 || spans > math.MaxInt32 { // entries record both as int32
++	if s.a.blocksFor(size) > s.a.nblocks || size > math.MaxInt32 || spans > math.MaxInt32 { // entries record both as int32
+ 		s.refused(hp, spans)
+-		return noEntry, noBlock, codes.ResourceExhausted, fmt.Sprintf("request of %d bytes (%d spans) does not fit the arena", size, spans)
++		return noEntry, codes.ResourceExhausted, fmt.Sprintf("request of %d bytes (%d spans) does not fit the arena", size, spans)
+ 	}
++	c := classOf(hp)
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
++	need, avail := s.placement(c, size)
+ 	used := s.a.nblocks - s.a.free
+ 	if !hp {
+ 		if used+need > s.lpLimit.Load() {
+ 			s.refused(false, spans)
+-			return noEntry, noBlock, codes.ResourceExhausted, "priorityarena: LP limit reached"
++			return noEntry, codes.ResourceExhausted, "priorityarena: LP limit reached"
+ 		}
+ 	} else if s.a.free < need {
+-		if s.a.free+s.lp.blocks+s.lpFlightBlk < need { // evicting all LP would not make room: keep it
++		if s.a.free+s.classBlk[lpClass] < need { // evicting all LP would not make room: keep it
+ 			s.refused(true, spans)
+-			return noEntry, noBlock, codes.Unavailable, "priorityarena: full of checkpoints"
++			return noEntry, codes.Unavailable, "priorityarena: full of checkpoints"
+ 		}
+ 		if !s.evictFor(need) {
+ 			s.refused(true, spans)
+-			return noEntry, noBlock, codes.Unavailable, "priorityarena: full of checkpoints"
++			return noEntry, codes.Unavailable, "priorityarena: full of checkpoints"
+ 		}
+ 		s.c.hpByEviction.Add(int64(spans))
++		if need, avail = s.placement(c, size); s.a.free < need { // the wait released the lock
++			s.refused(true, spans)
++			return noEntry, codes.Unavailable, "priorityarena: full of checkpoints"
++		}
+ 	}
+-	if len(s.slots) == 0 { // every entry holds at least one block, so there is a slot per free block
+-		broken("no free entry slot with %d blocks free", s.a.free)
++	id, ok := s.newSlot()
++	for !ok && hp && s.lp.tail != noEntry { // a checkpoint takes an entry from LP too
++		s.evictNewestLP()
++		id, ok = s.newSlot()
+ 	}
+-	id = s.slots[len(s.slots)-1]
+-	s.slots = s.slots[:len(s.slots)-1]
+-	head = s.a.alloc(need)
+-	if !hp {
+-		s.lpUsed += need
++	if !ok {
++		s.refused(hp, spans)
++		if !hp {
++			return noEntry, codes.ResourceExhausted, "priorityarena: too many requests queued"
++		}
++		return noEntry, codes.Unavailable, "priorityarena: too many requests queued"
+ 	}
+-	for blk := head; blk != noBlock; blk = s.a.next[blk] {
+-		s.owner[blk] = id
++	head, off, last, nb := s.place(c, size, need, avail)
++	*s.ent(id) = entry{head: head, off: off, last: last, nblocks: nb, size: int32(size), spans: int32(spans),
++		hp: hp, state: entryFilling, prev: noEntry, next: noEntry}
++	if hp {
++		s.c.hpAdmittedBlk.Add(int64(need))
++	} else {
++		s.c.lpAdmittedBlk.Add(int64(need))
+ 	}
+-	s.entries[id] = entry{head: head, nblocks: need, size: int32(size), spans: int32(spans), hp: hp,
+-		state: entryFilling, prev: noEntry, next: noEntry}
+ 	s.setUsed()
+-	return id, head, codes.OK, ""
++	return id, codes.OK, ""
+ }
+ 
+ func (s *store) refused(hp bool, spans int) {
+@@ -210,10 +358,20 @@ func (s *store) refused(hp bool, spans int) {
+ 	}
+ }
+ 
+-// commit queues a filled entry.
++// write copies a reserved request's bytes into its place in the arena. Only the intake holding
++// the entry touches its range, so the store's lock is not needed.
++func (s *store) write(id int32, src [][]byte) {
++	e := s.ent(id)
++	if e.state != entryFilling {
++		broken("entry %d written in state %d", id, e.state)
++	}
++	s.a.fill(e.head, e.off, src)
++}
++
++// commit queues a written entry.
+ func (s *store) commit(id int32) {
+ 	s.mu.Lock()
+-	e := &s.entries[id]
++	e := s.ent(id)
+ 	if e.state != entryFilling {
+ 		broken("entry %d committed in state %d", id, e.state)
+ 	}
+@@ -221,93 +379,123 @@ func (s *store) commit(id int32) {
+ 	if e.hp {
+ 		s.pushBack(&s.hp, id)
+ 		s.c.hpAdmitted.Add(int64(e.spans))
+-		s.c.hpAdmittedBlk.Add(int64(e.nblocks))
+ 		s.c.hpAdmittedB.Add(int64(e.size))
+ 	} else {
+ 		s.pushBack(&s.lp, id)
+ 		s.c.lpAdmitted.Add(int64(e.spans))
+-		s.c.lpAdmittedBlk.Add(int64(e.nblocks))
+ 		s.c.lpAdmittedB.Add(int64(e.size))
+ 	}
+ 	s.mu.Unlock()
+ 	s.notify()
+ }
+ 
+-// evictFor evicts LP, newest first, until need blocks are free: queued LP, then LP in
+-// flight, whose blocks come back once its cancelled send returns. It waits up to roomWait
+-// for them and reports whether the room is there. Caller holds the lock; the wait releases it.
++// evictFor evicts LP, newest first, until need blocks are free: queued LP, then LP in flight,
++// whose blocks come back once its cancelled send returns. Blocks shared with live requests stay,
++// so it checks what was actually freed and evicts more if needed, until roomWait has passed.
++// Caller holds the lock; the waits release it.
+ func (s *store) evictFor(need int32) bool {
+-	pending := int32(0) // evicted blocks gRPC still holds
+-	for s.a.free < need && s.lp.tail != noEntry {
+-		id := s.lp.tail
+-		if s.lent[id].Load() > 0 {
+-			pending += s.entries[id].nblocks
++	deadline := time.Now().Add(s.roomWait)
++	var timer *time.Timer
++	defer func() {
++		if timer != nil {
++			timer.Stop()
+ 		}
+-		s.evictNewestLP()
+-	}
+-	var cancels []context.CancelFunc
+-	for i := len(s.flights) - 1; i >= 0 && s.a.free+pending < need; i-- {
+-		f := s.flights[i]
+-		if f.evicted {
+-			continue
++	}()
++	for {
++		for s.a.free < need && s.lp.tail != noEntry {
++			s.evictNewestLP()
+ 		}
+-		f.evicted = true
+-		s.lpFlightBlk -= f.lpBlocks
+-		pending += f.lpBlocks
+-		if f.cancel != nil {
+-			cancels = append(cancels, f.cancel)
++		if s.a.free >= need {
++			s.setUsed()
++			return true
++		}
++		pending := int32(0) // blocks still to come back from flights already evicted
++		for _, f := range s.flights {
++			if f.evicted {
++				pending += f.lpBlocks
++			}
++		}
++		var cancels []context.CancelFunc
++		for i := len(s.flights) - 1; i >= 0 && s.a.free+pending < need; i-- {
++			f := s.flights[i]
++			if f.evicted {
++				continue
++			}
++			f.evicted = true
++			s.lpFlightBlk -= f.lpBlocks
++			pending += f.lpBlocks
++			if f.cancel != nil {
++				cancels = append(cancels, f.cancel)
++			}
++		}
++		s.setUsed()
++		if (pending == 0 && s.dead == 0) || s.roomWait <= 0 || !time.Now().Before(deadline) {
++			return s.a.free >= need
++		}
++		if len(cancels) > 0 {
++			s.mu.Unlock() // cancelling may run gRPC callbacks that return views
++			for _, c := range cancels {
++				c()
++			}
++			s.mu.Lock()
++		}
++		if timer == nil {
++			timer = time.AfterFunc(time.Until(deadline), func() { s.mu.Lock(); s.room.Broadcast(); s.mu.Unlock() })
++		}
++		if s.a.free < need {
++			s.room.Wait()
+ 		}
+ 	}
+-	s.setUsed()
+-	if s.a.free >= need {
+-		return true
+-	}
+-	s.mu.Unlock() // cancelling may run gRPC callbacks that return blocks
+-	for _, c := range cancels {
+-		c()
+-	}
+-	s.mu.Lock()
+-	if s.roomWait <= 0 {
+-		return s.a.free >= need
+-	}
+-	deadline := time.Now().Add(s.roomWait)
+-	t := time.AfterFunc(s.roomWait, func() { s.mu.Lock(); s.room.Broadcast(); s.mu.Unlock() })
+-	defer t.Stop()
+-	for s.a.free < need && time.Now().Before(deadline) {
+-		s.room.Wait()
+-	}
+-	return s.a.free >= need
+ }
+ 
+ // evictNewestLP drops the newest queued LP entry. Caller holds the lock.
+ func (s *store) evictNewestLP() {
+ 	id := s.lp.tail
+ 	s.unlink(&s.lp, id)
+-	s.c.lpEvicted.Add(int64(s.entries[id].spans))
++	s.c.lpEvicted.Add(int64(s.ent(id).spans))
+ 	s.c.lpEvictedReq.Add(1)
+ 	s.drop(id)
+ }
+ 
+-// drop frees an entry that is out of the queues, or leaves it to the last block gRPC returns.
+-// Caller holds the lock.
++// drop frees an entry that is out of the queues, or leaves it to gRPC handing back the last view
++// of it. Caller holds the lock.
+ func (s *store) drop(id int32) {
+-	if s.lent[id].Load() > 0 {
+-		s.entries[id].state = entryDead
++	if s.lentOf(id).Load() > 0 {
++		s.ent(id).state = entryDead
++		s.dead++
+ 		return
+ 	}
+ 	s.free(id)
+ }
+ 
++// free releases an entry's references on its blocks; blocks nothing else references go back to
++// the pool. Caller holds the lock.
+ func (s *store) free(id int32) {
+-	e := &s.entries[id]
+-	if e.state == entryFree {
++	e := s.ent(id)
++	switch e.state {
++	case entryFree:
+ 		broken("entry %d freed twice", id)
+-	}
+-	s.a.release(e.head, e.nblocks)
+-	if !e.hp {
+-		if s.lpUsed -= e.nblocks; s.lpUsed < 0 {
+-			broken("LP holds %d blocks", s.lpUsed)
++	case entryDead:
++		s.dead--
++	}
++	c := classOf(e.hp)
++	blk := e.head
++	for i := int32(0); i < e.nblocks; i++ {
++		next := s.a.next[blk] // read before the block may go back to the free list
++		switch s.a.ref[blk]--; {
++		case s.a.ref[blk] == 0:
++			s.a.releaseOne(blk)
++			s.classBlk[c]--
++		case s.a.ref[blk] == 1 && blk == s.streams[c].tail: // only the class's hold is left
++			s.unhold(c, blk)
++			s.streams[c] = stream{tail: noBlock}
++		case s.a.ref[blk] < 0:
++			broken("block %d of entry %d has %d references", blk, id, s.a.ref[blk])
+ 		}
++		blk = next
++	}
++	if s.classBlk[c] < 0 || s.dead < 0 {
++		broken("class %d holds %d blocks, %d dead entries", c, s.classBlk[c], s.dead)
+ 	}
+ 	*e = entry{prev: noEntry, next: noEntry}
+ 	s.slots = append(s.slots, id)
+@@ -318,7 +506,7 @@ func (s *store) free(id int32) {
+ func (s *store) setUsed() {
+ 	used := s.a.nblocks - s.a.free
+ 	s.used.Store(used)
+-	s.lpUsedA.Store(s.lpUsed)
++	s.lpUsedA.Store(s.classBlk[lpClass])
+ 	if used > s.usedMax.Load() {
+ 		s.usedMax.Store(used)
+ 	}
+@@ -331,10 +519,10 @@ func (s *store) setUsed() {
+ }
+ 
+ func (s *store) pushBack(f *fifo, id int32) {
+-	e := &s.entries[id]
++	e := s.ent(id)
+ 	e.prev, e.next = f.tail, noEntry
+ 	if f.tail != noEntry {
+-		s.entries[f.tail].next = id
++		s.ent(f.tail).next = id
+ 	} else {
+ 		f.head = id
+ 	}
+@@ -343,10 +531,10 @@ func (s *store) pushBack(f *fifo, id int32) {
+ }
+ 
+ func (s *store) pushFront(f *fifo, id int32) {
+-	e := &s.entries[id]
++	e := s.ent(id)
+ 	e.prev, e.next = noEntry, f.head
+ 	if f.head != noEntry {
+-		s.entries[f.head].prev = id
++		s.ent(f.head).prev = id
+ 	} else {
+ 		f.tail = id
+ 	}
+@@ -355,14 +543,14 @@ func (s *store) pushFront(f *fifo, id int32) {
+ }
+ 
+ func (s *store) unlink(f *fifo, id int32) {
+-	e := &s.entries[id]
++	e := s.ent(id)
+ 	if e.prev != noEntry {
+-		s.entries[e.prev].next = e.next
++		s.ent(e.prev).next = e.next
+ 	} else {
+ 		f.head = e.next
+ 	}
+ 	if e.next != noEntry {
+-		s.entries[e.next].prev = e.prev
++		s.ent(e.next).prev = e.prev
+ 	} else {
+ 		f.tail = e.prev
+ 	}
+@@ -371,7 +559,7 @@ func (s *store) unlink(f *fifo, id int32) {
+ }
+ 
+ func (s *store) counted(f *fifo, id int32, sign int32) {
+-	e := &s.entries[id]
++	e := s.ent(id)
+ 	f.entries += sign
+ 	f.blocks += sign * e.nblocks
+ 	f.spans += int64(sign) * int64(e.spans)
+@@ -423,7 +611,7 @@ func (s *store) take(b *batch, lim takeLimits) (bool, time.Duration) {
+ 		return true, 0
+ 	}
+ 	if s.hp.head != noEntry { // LP is never sent while a checkpoint waits
+-		if wait := s.lingerWait(now, lim, s.hp.spans, s.entries[s.hp.head].queued); wait > 0 {
++		if wait := s.lingerWait(now, lim, s.hp.spans, s.ent(s.hp.head).queued); wait > 0 {
+ 			return false, wait
+ 		}
+ 		b.hp = true
+@@ -436,7 +624,7 @@ func (s *store) take(b *batch, lim takeLimits) (bool, time.Duration) {
+ 	if p := s.lpPause.Load(); now < p {
+ 		return false, time.Duration(p - now)
+ 	}
+-	if wait := s.lingerWait(now, lim, s.lp.spans, s.entries[s.lp.head].queued); wait > 0 {
++	if wait := s.lingerWait(now, lim, s.lp.spans, s.ent(s.lp.head).queued); wait > 0 {
+ 		return false, wait
+ 	}
+ 	b.hp = false
+@@ -444,13 +632,20 @@ func (s *store) take(b *batch, lim takeLimits) (bool, time.Duration) {
+ 	return true, 0
+ }
+ 
+-// fly records a taken batch's LP as in flight. Caller holds the lock.
++// fly records a taken batch's LP as in flight, with the number of distinct blocks it touches
++// (consecutive requests share a block). Caller holds the lock.
+ func (s *store) fly(b *batch) {
+-	n := int32(0)
++	n, prevLast := int32(0), int32(noBlock)
+ 	for _, id := range b.ids {
+-		if !s.entries[id].hp {
+-			n += s.entries[id].nblocks
++		e := s.ent(id)
++		if e.hp {
++			continue
+ 		}
++		n += e.nblocks
++		if e.head == prevLast {
++			n--
++		}
++		prevLast = e.last
+ 	}
+ 	if n == 0 {
+ 		return
+@@ -479,11 +674,11 @@ func (s *store) arm(b *batch, cancel context.CancelFunc) {
+ func (s *store) oldest() int64 {
+ 	switch {
+ 	case s.hp.head == noEntry:
+-		return s.entries[s.lp.head].queued
++		return s.ent(s.lp.head).queued
+ 	case s.lp.head == noEntry:
+-		return s.entries[s.hp.head].queued
++		return s.ent(s.hp.head).queued
+ 	default:
+-		return min(s.entries[s.hp.head].queued, s.entries[s.lp.head].queued)
++		return min(s.ent(s.hp.head).queued, s.ent(s.lp.head).queued)
+ 	}
+ }
+ 
+@@ -498,7 +693,7 @@ func (s *store) lingerWait(now int64, lim takeLimits, spans int64, oldest int64)
+ // first entry always goes in.
+ func (s *store) fill(b *batch, f *fifo, lim takeLimits) {
+ 	for f.head != noEntry {
+-		e := &s.entries[f.head]
++		e := s.ent(f.head)
+ 		if len(b.ids) > 0 && (b.spans+int(e.spans) > lim.maxSpans || b.size+int(e.size) > lim.maxBytes) {
+ 			return
+ 		}
+@@ -537,10 +732,11 @@ func (s *store) finish(b *batch, o outcome) {
+ 		}
+ 		evicted, b.f = f.evicted, nil
+ 		s.setUsed()
++		s.room.Broadcast() // a checkpoint may be waiting for this flight
+ 	}
+ 	for i := len(b.ids) - 1; i >= 0; i-- { // backwards, so a requeued batch keeps its order
+ 		id := b.ids[i]
+-		e := &s.entries[id]
++		e := s.ent(id)
+ 		if e.state != entryInflight {
+ 			broken("entry %d settled in state %d", id, e.state)
+ 		}
+@@ -582,115 +778,196 @@ func (s *store) finish(b *batch, o outcome) {
+ 	}
+ }
+ 
+-// lend returns the batch's blocks as gRPC buffers, without copying. Each block counts as held
+-// until gRPC hands it back through Put. The entries are in flight, so nothing else touches them.
+-func (s *store) lend(b *batch) mem.BufferSlice {
+-	n := 0
++// views appends the batch's bytes, in order, to out as views of the arena: one per run of
++// adjacent memory, so consecutive requests packed into one block share a view. Each view's
++// capacity runs pieceSlack past its end (see pieceSlack). The entries are in flight, so nothing
++// else touches their ranges.
++func (s *store) views(b *batch, out [][]byte) [][]byte {
++	runStart, runEnd := -1, -1
+ 	for _, id := range b.ids {
+-		n += int(s.entries[id].nblocks)
+-	}
+-	out := make(mem.BufferSlice, 0, n)
+-	for _, id := range b.ids {
+-		e := &s.entries[id]
+-		if e.state != entryInflight {
+-			broken("entry %d lent in state %d", id, e.state)
+-		}
+-		s.lent[id].Add(e.nblocks)
+-		for blk := e.head; blk != noBlock; blk = s.a.next[blk] {
+-			out = append(out, mem.NewBuffer(&s.a.slices[blk], s))
+-		}
++		e := s.ent(id)
++		s.a.eachPiece(e.head, e.off, int(e.size), func(start, n int) {
++			if start == runEnd {
++				runEnd = start + n
++				out[len(out)-1] = s.a.view(runStart, runEnd)
++				return
++			}
++			runStart, runEnd = start, start+n
++			out = append(out, s.a.view(runStart, runEnd))
++		})
+ 	}
+ 	return out
+ }
+ 
++// lendPool takes back the views of one send. When gRPC has returned all of them, the entries are
++// no longer lent by this send, and dead ones are freed.
++type lendPool struct {
++	s    *store
++	ids  []int32
++	left atomic.Int32
++}
++
+ // Get is never called: gRPC asks a pool for buffers only when it allocates them itself.
+-func (s *store) Get(n int) *[]byte {
++func (p *lendPool) Get(n int) *[]byte {
+ 	b := make([]byte, n)
+ 	return &b
+ }
+ 
+-// Put takes back a block gRPC held. When an entry's last block comes back and the entry was
+-// dropped meanwhile, its blocks are freed.
+-func (s *store) Put(p *[]byte) {
+-	blk := int32((uintptr(unsafe.Pointer(p)) - uintptr(unsafe.Pointer(&s.a.slices[0]))) / unsafe.Sizeof(s.a.slices[0]))
+-	if blk < 0 || blk >= s.a.nblocks || p != &s.a.slices[blk] {
+-		panic("priorityarena: gRPC returned a buffer that is not an arena block")
+-	}
+-	id := s.owner[blk]
+-	n := s.lent[id].Add(-1)
++func (p *lendPool) Put(*[]byte) {
++	n := p.left.Add(-1)
+ 	if n < 0 {
+-		broken("entry %d: more blocks returned than lent", id)
++		broken("more views returned than lent")
+ 	}
+-	if n > 0 {
++	if n == 0 {
++		p.s.returned(p.ids)
++	}
++}
++
++// returned ends one send's hold on its entries.
++func (s *store) returned(ids []int32) {
++	var gone []int32
++	for _, id := range ids {
++		n := s.lentOf(id).Add(-1)
++		if n < 0 {
++			broken("entry %d returned more often than lent", id)
++		}
++		if n == 0 {
++			gone = append(gone, id)
++		}
++	}
++	if len(gone) == 0 {
+ 		return
+ 	}
+ 	s.mu.Lock()
+-	if s.entries[id].state == entryDead && s.lent[id].Load() == 0 {
+-		s.free(id)
++	for _, id := range gone {
++		if s.ent(id).state == entryDead && s.lentOf(id).Load() == 0 {
++			s.free(id)
++		}
+ 	}
+ 	s.mu.Unlock()
+ }
+ 
+-// chunks appends the views of the batch's bytes, in order, to out.
+-func (s *store) chunks(b *batch, out [][]byte) [][]byte {
++// lend returns the batch's bytes as gRPC buffers over the arena, without copying. The entries
++// count as lent until gRPC has handed every view back.
++func (s *store) lend(b *batch) mem.BufferSlice {
++	views := s.views(b, nil)
++	p := &lendPool{s: s, ids: append([]int32(nil), b.ids...)}
++	p.left.Store(int32(len(views)))
+ 	for _, id := range b.ids {
+-		out = s.a.chunks(s.entries[id].head, out)
++		if s.ent(id).state != entryInflight {
++			broken("entry %d lent in state %d", id, s.ent(id).state)
++		}
++		s.lentOf(id).Add(1)
++	}
++	out := make(mem.BufferSlice, len(views))
++	for i := range views {
++		out[i] = mem.NewBuffer(&views[i], p)
+ 	}
+ 	return out
+ }
+ 
+-// check verifies the accounting: every block is free or belongs to exactly one live entry, and
+-// the queues' totals match their entries. Tests call it; it takes the lock.
++// check verifies the accounting: every block is free or referenced exactly by the entries that
++// touch it and its class's hold, each class holds exactly its blocks, and the queues' totals
++// match their entries. Tests call it; it takes the lock.
+ func (s *store) check() error {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+-	seen := make([]bool, s.a.nblocks)
++	a := s.a
++	onFree := make([]bool, a.nblocks)
+ 	nfree := int32(0)
+-	for blk := s.a.freeHead; blk != noBlock; blk = s.a.next[blk] {
+-		if seen[blk] {
+-			return fmt.Errorf("block %d twice on the free list", blk)
++	for blk := a.freeHead; blk != noBlock; blk = a.next[blk] {
++		if onFree[blk] || a.ref[blk] != -1 {
++			return fmt.Errorf("block %d on the free list twice or with %d references", blk, a.ref[blk])
+ 		}
+-		seen[blk] = true
++		onFree[blk] = true
+ 		nfree++
+ 	}
+-	if nfree != s.a.free {
+-		return fmt.Errorf("free list holds %d blocks, counter says %d", nfree, s.a.free)
++	if nfree != a.free {
++		return fmt.Errorf("free list holds %d blocks, counter says %d", nfree, a.free)
++	}
++	refs := make([]int32, a.nblocks)
++	class := make([]int8, a.nblocks)
++	for i := range class {
++		class[i] = -1
++	}
++	mark := func(blk int32, c int) error {
++		if blk < 0 || blk >= a.nblocks || onFree[blk] {
++			return fmt.Errorf("block %d is free or out of range", blk)
++		}
++		if class[blk] != -1 && int(class[blk]) != c {
++			return fmt.Errorf("block %d is in both classes", blk)
++		}
++		class[blk] = int8(c)
++		refs[blk]++
++		return nil
+ 	}
+-	live, lpUsed := int32(0), int32(0)
+-	for id := range s.entries {
+-		e := &s.entries[id]
++	live, dead := int32(0), int32(0)
++	for id := int32(0); id < s.nextID; id++ {
++		e := s.ent(id)
+ 		if e.state == entryFree {
+ 			continue
+ 		}
+ 		live++
+-		if !e.hp {
+-			lpUsed += e.nblocks
++		if e.state == entryDead {
++			dead++
+ 		}
+-		n := int32(0)
+-		for blk := e.head; blk != noBlock; blk = s.a.next[blk] {
+-			if seen[blk] {
+-				return fmt.Errorf("block %d of entry %d is also free or in another entry", blk, id)
+-			}
+-			if s.owner[blk] != int32(id) {
+-				return fmt.Errorf("block %d owned by %d, found in entry %d", blk, s.owner[blk], id)
++		c, blk, n, bytes := classOf(e.hp), e.head, int32(0), 0
++		if e.off < 0 || int(e.off) >= a.blockSize {
++			return fmt.Errorf("entry %d starts at offset %d", id, e.off)
++		}
++		for left := int(e.size); ; {
++			if err := mark(blk, c); err != nil {
++				return fmt.Errorf("entry %d: %w", id, err)
+ 			}
+-			seen[blk] = true
+ 			n++
++			lo := 0
++			if blk == e.head && n == 1 {
++				lo = int(e.off)
++			}
++			k := min(a.blockSize-lo, left)
++			bytes += k
++			if left -= k; left == 0 {
++				break
++			}
++			blk = a.next[blk]
++		}
++		if n != e.nblocks || blk != e.last || bytes != int(e.size) {
++			return fmt.Errorf("entry %d: %d blocks to %d holding %d bytes, recorded %d to %d, %d bytes",
++				id, n, blk, bytes, e.nblocks, e.last, e.size)
++		}
++	}
++	for c, st := range s.streams {
++		if st.tail == noBlock {
++			if st.off != 0 {
++				return fmt.Errorf("class %d has no open block but offset %d", c, st.off)
++			}
++			continue
++		}
++		if st.off <= 0 || st.off >= int32(a.blockSize) || a.ref[st.tail] < 2 { // its hold and a request
++			return fmt.Errorf("class %d open block %d at offset %d", c, st.tail, st.off)
+ 		}
+-		if n != e.nblocks || int(e.nblocks) != int(s.a.blocksFor(int(e.size))) {
+-			return fmt.Errorf("entry %d: chain of %d blocks, %d recorded, %d bytes", id, n, e.nblocks, e.size)
++		if err := mark(st.tail, c); err != nil {
++			return fmt.Errorf("class %d open block: %w", c, err)
+ 		}
+ 	}
+-	for blk, ok := range seen {
+-		if !ok {
+-			return fmt.Errorf("block %d leaked", blk)
++	var held [2]int32
++	for blk := int32(0); blk < a.nblocks; blk++ {
++		if onFree[blk] {
++			continue
++		}
++		if refs[blk] == 0 || refs[blk] != a.ref[blk] {
++			return fmt.Errorf("block %d: %d references counted, %d recorded", blk, refs[blk], a.ref[blk])
+ 		}
++		held[class[blk]]++
++	}
++	if held != s.classBlk {
++		return fmt.Errorf("classes hold %v blocks, counters say %v", held, s.classBlk)
+ 	}
+-	if lpUsed != s.lpUsed {
+-		return fmt.Errorf("LP entries hold %d blocks, counter says %d", lpUsed, s.lpUsed)
++	if dead != s.dead {
++		return fmt.Errorf("%d dead entries, counter says %d", dead, s.dead)
+ 	}
+-	if int(live)+len(s.slots) != len(s.entries) {
+-		return fmt.Errorf("%d live entries and %d free slots, %d slots in all", live, len(s.slots), len(s.entries))
++	if live+int32(len(s.slots)) != s.nextID {
++		return fmt.Errorf("%d live entries and %d free slots, %d handed out", live, len(s.slots), s.nextID)
+ 	}
+ 	flying := int32(0)
+ 	for _, f := range s.flights {
+@@ -709,8 +986,8 @@ func (s *store) check() error {
+ 		var n, blocks int32
+ 		var spans int64
+ 		prev := int32(noEntry)
+-		for id := q.f.head; id != noEntry; id = s.entries[id].next {
+-			e := &s.entries[id]
++		for id := q.f.head; id != noEntry; id = s.ent(id).next {
++			e := s.ent(id)
+ 			if e.state != entryQueued || e.hp != q.hp || e.prev != prev {
+ 				return fmt.Errorf("%s queue: entry %d state %d hp %v prev %d (want %d)", q.name, id, e.state, e.hp, e.prev, prev)
+ 			}
+diff --git a/processor/priorityprocessor/priorityarenareceiver/store_test.go b/processor/priorityprocessor/priorityarenareceiver/store_test.go
+index 3f0703fd90..aeb35a85e4 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/store_test.go
++++ b/processor/priorityprocessor/priorityarenareceiver/store_test.go
+@@ -25,14 +25,22 @@ func testStore(t *testing.T, blocks, lpPct int) *store {
+ 	return s
+ }
+ 
+-// put admits a request of the given number of blocks (full ones) and returns its entry.
++// put admits a request of the given number of whole blocks, one span per block, and returns its
++// entry.
+ func put(t *testing.T, s *store, hp bool, blocks int) (int32, codes.Code) {
+-	size := blocks * testBlock
+-	id, head, code, _ := s.reserve(hp, size, blocks)
++	return putBytes(t, s, hp, make([]byte, blocks*testBlock), blocks)
++}
++
++// putBytes admits a request holding data, through the class's intake as the codec does.
++func putBytes(t *testing.T, s *store, hp bool, data []byte, spans int) (int32, codes.Code) {
++	intake := &s.intake[classOf(hp)]
++	intake.Lock()
++	defer intake.Unlock()
++	id, code, _ := s.reserve(hp, len(data), spans)
+ 	if code != codes.OK {
+ 		return noEntry, code
+ 	}
+-	s.a.fill(head, [][]byte{make([]byte, size)})
++	s.write(id, [][]byte{data})
+ 	s.commit(id)
+ 	require.NoError(t, s.check())
+ 	return id, code
+@@ -42,7 +50,7 @@ func queued(s *store, f *fifo) []int32 {
+ 	s.mu.Lock()
+ 	defer s.mu.Unlock()
+ 	var ids []int32
+-	for id := f.head; id != noEntry; id = s.entries[id].next {
++	for id := f.head; id != noEntry; id = s.ent(id).next {
+ 		ids = append(ids, id)
+ 	}
+ 	return ids
+@@ -204,15 +212,12 @@ func TestLentBlocksFreedWhenReturned(t *testing.T) {
+ 	ok, _ := s.take(&b, anyBatch)
+ 	require.True(t, ok)
+ 	bufs := s.lend(&b)
+-	require.Len(t, bufs, 3)
++	require.Len(t, bufs, 1, "three adjacent blocks make one view")
+ 	require.Equal(t, 3*testBlock, bufs.Len())
+-	s.finish(&b, sent) // delivered, but gRPC still holds the blocks
++	s.finish(&b, sent) // delivered, but gRPC still holds the view
+ 	require.NoError(t, s.check())
+ 	require.Equal(t, int32(5), s.a.free)
+ 	bufs[0].Free()
+-	bufs[1].Free()
+-	require.Equal(t, int32(5), s.a.free)
+-	bufs[2].Free()
+ 	require.Equal(t, int32(8), s.a.free)
+ 	require.NoError(t, s.check())
+ }
+@@ -255,9 +260,9 @@ func TestStoreRandom(t *testing.T) {
+ 			// what a checkpoint may take: free blocks plus queued LP that gRPC does not hold
+ 			s.mu.Lock()
+ 			room := s.a.free
+-			for id := s.lp.head; id != noEntry; id = s.entries[id].next {
+-				if s.lent[id].Load() == 0 {
+-					room += s.entries[id].nblocks
++			for id := s.lp.head; id != noEntry; id = s.ent(id).next {
++				if s.lentOf(id).Load() == 0 {
++					room += s.ent(id).nblocks
+ 				}
+ 			}
+ 			s.mu.Unlock()
+@@ -310,12 +315,15 @@ func TestArenaMmap(t *testing.T) {
+ 	require.NoError(t, err)
+ 	require.True(t, a.mapped)
+ 	head := a.alloc(3)
+-	a.fill(head, [][]byte{make([]byte, 2*testBlock+10)})
+-	var got [][]byte
+-	got = a.chunks(head, got)
+-	require.Len(t, got, 3)
+-	require.Len(t, got[2], 10)
+-	a.release(head, 3)
++	a.fill(head, 0, [][]byte{make([]byte, 2*testBlock+10)})
++	var sizes []int
++	a.eachPiece(head, 0, 2*testBlock+10, func(_, n int) { sizes = append(sizes, n) })
++	require.Equal(t, []int{testBlock, testBlock, 10}, sizes)
++	for blk, i := head, 0; i < 3; i++ {
++		next := a.next[blk]
++		a.releaseOne(blk)
++		blk = next
++	}
+ 	require.Equal(t, a.nblocks, a.free)
+ 	require.NoError(t, a.close())
+ }
+diff --git a/processor/priorityprocessor/priorityarenareceiver/testbed/ab/run_ab.py b/processor/priorityprocessor/priorityarenareceiver/testbed/ab/run_ab.py
+index 3fb4775e50..05bbdd0a22 100644
+--- a/processor/priorityprocessor/priorityarenareceiver/testbed/ab/run_ab.py
++++ b/processor/priorityprocessor/priorityarenareceiver/testbed/ab/run_ab.py
+@@ -34,6 +34,8 @@ SCENARIOS = {
+     # Tomislav-RetCtx (2026-11-20): long enough to fill a 179 MiB arena; lpsurge adds an LP-only load (SURGE)
+     'outage60': ('180s:40000', '45s:inf,60s:0,1h:inf'),
+     'lpsurge':  ('210s:40000', '45s:inf,90s:24000,1h:inf'),
++    # Tomislav-RetCtx (2026-11-20): the ramp continued past 200k spans/s, to find where the arena saturates
++    'ramp400':  ('30s:150000,30s:200000,30s:225000,30s:250000,30s:275000,30s:300000,30s:350000,30s:400000,30s:500000', '1h:inf'),
+ }
+ SURGE = {'lpsurge': '45s:0,90s:20000'}
+ 
+diff --git a/processor/priorityprocessor/priorityarenareceiver/packing_test.go b/processor/priorityprocessor/priorityarenareceiver/packing_test.go
+new file mode 100644
+index 0000000000..5675b6c743
+--- /dev/null
++++ b/processor/priorityprocessor/priorityarenareceiver/packing_test.go
+@@ -0,0 +1,229 @@
++// Copyright The OpenTelemetry Authors
++// SPDX-License-Identifier: Apache-2.0
++
++package priorityarenareceiver
++
++import (
++	"bytes"
++	"math/rand"
++	"sync"
++	"testing"
++
++	"github.com/stretchr/testify/require"
++	"go.opentelemetry.io/collector/pdata/ptrace"
++	"google.golang.org/grpc/codes"
++	"google.golang.org/grpc/mem"
++)
++
++// payload is n bytes that identify their request.
++func payload(seed, n int) []byte {
++	b := make([]byte, n)
++	for i := range b {
++		b[i] = byte(seed*31 + i)
++	}
++	return b
++}
++
++// bytesOf is what the arena holds for entry id.
++func bytesOf(s *store, id int32) []byte {
++	var out []byte
++	for _, v := range s.views(&batch{ids: []int32{id}}, nil) {
++		out = append(out, v...)
++	}
++	return out
++}
++
++func TestPackingSharesBlocks(t *testing.T) {
++	s := testStore(t, 8, 100)
++	var ids []int32
++	for i := 0; i < 10; i++ {
++		id, code := putBytes(t, s, false, payload(i, 1000), 1)
++		require.Equal(t, codes.OK, code)
++		ids = append(ids, id)
++	}
++	require.Equal(t, int32(3), s.used.Load(), "10,000 bytes in three 4 KiB blocks, not ten")
++	for i, id := range ids {
++		require.Equal(t, payload(i, 1000), bytesOf(s, id))
++	}
++	e4, e5 := s.ent(ids[4]), s.ent(ids[5])
++	require.Equal(t, e4.last, e5.head, "the fifth request ends in the block the sixth starts in")
++
++	var b batch
++	ok, _ := s.take(&b, anyBatch)
++	require.True(t, ok)
++	views := s.views(&b, nil)
++	require.Len(t, views, 1, "adjacent blocks make one view")
++	require.Equal(t, 10000, len(views[0]))
++	s.finish(&b, sent)
++	require.Equal(t, int32(0), s.used.Load(), "a drained store holds no blocks, open ones included")
++	require.NoError(t, s.check())
++}
++
++func TestEvictionFreesOnlyItsOwnBlocks(t *testing.T) {
++	s := testStore(t, 6, 100)
++	a, _ := putBytes(t, s, false, payload(1, 3000), 1)        // block 0
++	b, _ := putBytes(t, s, false, payload(2, 6000), 1)        // ends block 0, all of block 1, part of block 2
++	c, _ := putBytes(t, s, false, payload(3, 2*testBlock), 1) // ends block 2, block 3, part of block 4
++	require.Equal(t, int32(5), s.used.Load())
++	_, code := put(t, s, true, 3) // needs 3 blocks with 1 free: evicting c frees block 3 and 4; b keeps 2
++	require.Equal(t, codes.OK, code)
++	require.Equal(t, []int32{a, b}, queued(s, &s.lp), "only the newest LP request went")
++	require.Equal(t, payload(1, 3000), bytesOf(s, a))
++	require.Equal(t, payload(2, 6000), bytesOf(s, b))
++	require.Equal(t, int64(1), s.c.lpEvicted.Load())
++	_ = c
++	require.NoError(t, s.check())
++}
++
++func TestCheckpointsEvictLPAndRefuseOnlyWhenNoneLeft(t *testing.T) {
++	s := testStore(t, 4, 100)
++	putBytes(t, s, false, payload(1, 5000), 1)
++	putBytes(t, s, false, payload(2, 5000), 1)
++	require.Equal(t, int32(3), s.used.Load())
++	_, code := put(t, s, true, 4)
++	require.Equal(t, codes.OK, code, "both LP requests evicted, every block back")
++	require.Empty(t, queued(s, &s.lp))
++	_, code = putBytes(t, s, true, payload(3, 100), 1)
++	require.Equal(t, codes.Unavailable, code, "full of checkpoints")
++	require.NoError(t, s.check())
++}
++
++func TestEntryTableFull(t *testing.T) {
++	s := testStore(t, 2, 100) // 4 KiB blocks: one entry per KiB, 8 in all
++	require.Equal(t, int32(8), s.maxEntries)
++	for i := 0; i < 8; i++ {
++		_, code := putBytes(t, s, false, payload(i, 100), 1)
++		require.Equal(t, codes.OK, code)
++	}
++	_, code := putBytes(t, s, false, payload(8, 100), 1)
++	require.Equal(t, codes.ResourceExhausted, code, "LP refused when the table is full")
++	_, code = putBytes(t, s, true, payload(9, 100), 1)
++	require.Equal(t, codes.OK, code, "a checkpoint takes an entry from the newest LP")
++	require.Len(t, queued(s, &s.lp), 7)
++	require.NoError(t, s.check())
++}
++
++// Requests of both classes admitted concurrently through the codec are placed whole, in their
++// class's order, and decode back to the spans sent.
++func TestConcurrentIntake(t *testing.T) {
++	s := testStore(t, 512, 100)
++	r := rand.New(rand.NewSource(9))
++	reqs := map[bool][][]byte{}
++	spans := map[bool]int{}
++	for i := 0; i < 400; i++ {
++		hp := i%3 == 0
++		n := r.Intn(40) + 1
++		reqs[hp] = append(reqs[hp], request(t, r, hp, n))
++		spans[hp] += n
++	}
++	var wg sync.WaitGroup
++	for _, hp := range []bool{true, false} {
++		for w := 0; w < 4; w++ {
++			wg.Add(1)
++			go func(hp bool, w int) {
++				defer wg.Done()
++				for i := w; i < len(reqs[hp]); i += 4 {
++					in := &inbound{s: s, hp: hp, lp: codes.ResourceExhausted}
++					in.admit(mem.BufferSlice{mem.SliceBuffer(reqs[hp][i])})
++					if in.code != codes.OK {
++						t.Errorf("refused: %v %s", in.code, in.msg)
++					}
++				}
++			}(hp, w)
++		}
++	}
++	wg.Wait()
++	require.NoError(t, s.check())
++	for _, hp := range []bool{true, false} {
++		var b batch
++		ok, _ := s.take(&b, takeLimits{maxSpans: 1 << 30, maxBytes: 1 << 30})
++		require.True(t, ok)
++		require.Equal(t, hp, b.hp)
++		var all []byte
++		for _, v := range s.views(&b, nil) {
++			all = append(all, v...)
++		}
++		td, err := (&ptrace.ProtoUnmarshaler{}).UnmarshalTraces(all)
++		require.NoError(t, err, "the class's requests concatenate into one valid request")
++		require.Equal(t, spans[hp], td.SpanCount())
++		s.finish(&b, sent)
++	}
++	require.Equal(t, int32(0), s.used.Load())
++	require.NoError(t, s.check())
++}
++
++// TestPackedStoreRandom runs random admissions of any size, sends, failures, returns and
++// evictions, checking the accounting and every request's bytes after each step.
++func TestPackedStoreRandom(t *testing.T) {
++	r := rand.New(rand.NewSource(11))
++	s := testStore(t, 64, 75)
++	want := map[int32][]byte{}
++	var (
++		inflight []batch
++		held     []mem.BufferSlice
++	)
++	for step := 0; step < 30000; step++ {
++		if step%500 == 0 {
++			s.lpLimit.Store(int32(r.Intn(64) + 1))
++		}
++		switch op := r.Intn(10); {
++		case op < 5:
++			hp := r.Intn(3) == 0
++			size := r.Intn(3*testBlock) + 1
++			if r.Intn(4) == 0 {
++				size = r.Intn(300) + 1
++			}
++			s.mu.Lock()
++			need, _ := s.placement(hpClass, size)
++			canFit := s.a.free+s.classBlk[lpClass] >= need
++			s.mu.Unlock()
++			data := payload(step, size)
++			id, code := putBytes(t, s, hp, data, r.Intn(5)+1)
++			if code == codes.OK {
++				want[id] = data
++			}
++			if hp && code != codes.OK && canFit {
++				require.Empty(t, queued(s, &s.lp), "checkpoint refused with LP still queued")
++			}
++			if !hp && code == codes.OK {
++				require.LessOrEqual(t, s.used.Load(), s.lpLimit.Load(), "LP admitted over its limit")
++			}
++		case op < 7:
++			var b batch
++			if ok, _ := s.take(&b, takeLimits{maxSpans: r.Intn(12) + 1, maxBytes: 1 << 30}); ok {
++				for _, id := range b.ids {
++					require.True(t, bytes.Equal(want[id], bytesOf(s, id)), "step %d: entry %d holds other bytes", step, id)
++				}
++				if r.Intn(2) == 0 {
++					held = append(held, s.lend(&b))
++				}
++				inflight = append(inflight, b)
++			}
++		case op < 9 && len(inflight) > 0:
++			i := r.Intn(len(inflight))
++			s.finish(&inflight[i], outcome(r.Intn(3)))
++			inflight = append(inflight[:i], inflight[i+1:]...)
++		case len(held) > 0:
++			i := r.Intn(len(held))
++			held[i].Free()
++			held = append(held[:i], held[i+1:]...)
++		}
++		require.NoError(t, s.check(), "step %d", step)
++	}
++	for i := range inflight {
++		s.finish(&inflight[i], sent)
++	}
++	for _, h := range held {
++		h.Free()
++	}
++	var b batch
++	for {
++		ok, _ := s.take(&b, anyBatch)
++		if !ok {
++			break
++		}
++		s.finish(&b, sent)
++	}
++	require.NoError(t, s.check())
++	require.Equal(t, s.a.nblocks, s.a.free, "every block back")
++}

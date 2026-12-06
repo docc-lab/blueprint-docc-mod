@@ -1,0 +1,71 @@
+Name:             user-cache-pb-es-nwx20261120t101923z-ctr-57664cb785-4m4k7
+Namespace:        dsb-sn
+Priority:         0
+Service Account:  default
+Node:             node-8/10.10.1.9
+Start Time:       Fri, 20 Nov 2026 04:03:31 -0700
+Labels:           io.kompose.service=user-cache-pb-es-nwx20261120t101923z-ctr
+                  pod-template-hash=57664cb785
+                  retctx-e2e=pb-es-nwx20261120t101923z
+Annotations:      cni.projectcalico.org/containerID: 8fa0cee7ff4509e6279b58d6abb9dff9302816056b31a4de6264cf36c5204829
+                  cni.projectcalico.org/podIP: 192.168.54.207/32
+                  cni.projectcalico.org/podIPs: 192.168.54.207/32
+                  kompose.cmd: kompose convert -f docker-compose.yml -o /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_nw_20261120t101923z/k8s
+                  kompose.version: 1.38.0 (a8f5d1cbd)
+Status:           Running
+IP:               192.168.54.207
+IPs:
+  IP:           192.168.54.207
+Controlled By:  ReplicaSet/user-cache-pb-es-nwx20261120t101923z-ctr-57664cb785
+Containers:
+  user-cache-pb-es-nwx20261120t101923z-ctr:
+    Container ID:   docker://42bb719c9af0dc4c2969255a389b279a67c2a2dabef36b2962b16cab5bb302c6
+    Image:          10.10.1.1:30000/memcached@sha256:e7fb5656f7847ca894297fd36e27cfbebfda4dcc142690455179a5fecfcbf9f4
+    Image ID:       docker-pullable://10.10.1.1:30000/memcached@sha256:e7fb5656f7847ca894297fd36e27cfbebfda4dcc142690455179a5fecfcbf9f4
+    Port:           6379/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Fri, 20 Nov 2026 04:08:33 -0700
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Fri, 20 Nov 2026 04:03:36 -0700
+      Finished:     Fri, 20 Nov 2026 04:08:32 -0700
+    Ready:          False
+    Restart Count:  1
+    Limits:
+      cpu:  1500m
+    Requests:
+      cpu:      1500m
+    Readiness:  tcp-socket :6379 delay=0s timeout=1s period=5s #success=1 #failure=3
+    Startup:    tcp-socket :6379 delay=0s timeout=1s period=5s #success=1 #failure=60
+    Environment:
+      GOMAXPROCS:  4
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-lfvbt (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-lfvbt:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              kubernetes.io/hostname=node-8
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                  From               Message
+  ----     ------     ----                 ----               -------
+  Normal   Scheduled  6m7s                 default-scheduler  Successfully assigned dsb-sn/user-cache-pb-es-nwx20261120t101923z-ctr-57664cb785-4m4k7 to node-8
+  Normal   Pulled     6m3s                 kubelet            Container image "10.10.1.1:30000/memcached@sha256:e7fb5656f7847ca894297fd36e27cfbebfda4dcc142690455179a5fecfcbf9f4" already present on machine
+  Normal   Created    6m2s                 kubelet            Created container user-cache-pb-es-nwx20261120t101923z-ctr
+  Normal   Started    6m2s                 kubelet            Started container user-cache-pb-es-nwx20261120t101923z-ctr
+  Warning  Unhealthy  62s (x61 over 6m2s)  kubelet            Startup probe failed: dial tcp 192.168.54.207:6379: connect: connection refused

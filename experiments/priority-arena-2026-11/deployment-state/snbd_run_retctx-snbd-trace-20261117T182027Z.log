@@ -1,0 +1,12 @@
+Traceback (most recent call last):
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 893, in <module>
+    and case.get('collector_profile') != 'sink':
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 742, in campaign
+    runs = 0
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 677, in setup
+    
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 426, in deploy
+    check_sdk_discovery(case, directory)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 468, in check_sdk_discovery
+    states = sdk_states(namespace, variant)
+AssertionError: SDK configuration discovery still failing after 3 rounds: {'time': '2026-11-17T18:21:48.428551+00:00', 'services': {'composepost-service-pb-es-bdx20261106t061038z-ctr-7649d864g2w6m': 'failed', 'hometimeline-service-pb-es-bdx20261106t061038z-ctr-7b594d697ntn': 'failed', 'media-service-pb-es-bdx20261106t061038z-ctr-74c4c4f87f-h2d86': 'failed', 'post-storage-service-pb-es-bdx20261106t061038z-ctr-858c84fm6tvl': 'ok', 'socialgraph-service-pb-es-bdx20261106t061038z-ctr-796ff6cdc8m85': 'ok', 'text-service-pb-es-bdx20261106t061038z-ctr-5cf5997657-tvggp': 'ok', 'uniqueid-service-pb-es-bdx20261106t061038z-ctr-7ccd9dfd9f-mmx6l': 'ok', 'urlshorten-service-pb-es-bdx20261106t061038z-ctr-bbd879bb6gkd9p': 'ok', 'user-service-pb-es-bdx20261106t061038z-ctr-6cf54bbf84-9l6dc': 'ok', 'usermention-service-pb-es-bdx20261106t061038z-ctr-7c7db5bfln4ms': 'ok', 'usertimeline-service-pb-es-bdx20261106t061038z-ctr-54876c6brl5t': 'ok', 'wrk2api-service-pb-es-bdx20261106t061038z-ctr-5766d884f5-sfddh': 'ok'}, 'restarted': ['composepost-service-pb-es-bdx20261106t061038z-ctr', 'hometimeline-service-pb-es-bdx20261106t061038z-ctr', 'media-service-pb-es-bdx20261106t061038z-ctr']}

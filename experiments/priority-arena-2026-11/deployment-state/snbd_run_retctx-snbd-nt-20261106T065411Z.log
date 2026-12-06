@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 768, in <module>
+    campaign(root, args.mode, skip_smoke=args.skip_smoke)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 650, in campaign
+    prefill(case, directory, seed)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 567, in prefill
+    state = app_state(case, sub / 'app-state.json', strict=True)
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_nw.py", line 534, in app_state
+    assert not (strict and state['errors']), state['errors']
+AssertionError: ["post-cache: CalledProcessError(126, ['kubectl', '-n', 'dsb-sn', 'exec', 'post-cache-nt-es-bdx20261106t055932z-ctr-8cdc75f7c-74tlx', '--', 'redis-cli', 'INFO', 'memory'])"]

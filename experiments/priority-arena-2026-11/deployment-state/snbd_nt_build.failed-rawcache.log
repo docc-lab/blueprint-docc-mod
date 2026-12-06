@@ -1,0 +1,20 @@
++ docker build --progress=plain -t 10.10.1.1:30000/composepost-service-nt-es-bdx20261106t055020z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_nt_bd_20261106t055020z/docker/composepost_service_nt_es_bdx20261106t055020z_ctr
++ docker push 10.10.1.1:30000/composepost-service-nt-es-bdx20261106t055020z-ctr:latest
++ docker image inspect 10.10.1.1:30000/composepost-service-nt-es-bdx20261106t055020z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/hometimeline-service-nt-es-bdx20261106t055020z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_nt_bd_20261106t055020z/docker/hometimeline_service_nt_es_bdx20261106t055020z_ctr
++ docker push 10.10.1.1:30000/hometimeline-service-nt-es-bdx20261106t055020z-ctr:latest
++ docker image inspect 10.10.1.1:30000/hometimeline-service-nt-es-bdx20261106t055020z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/media-service-nt-es-bdx20261106t055020z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_nt_bd_20261106t055020z/docker/media_service_nt_es_bdx20261106t055020z_ctr
++ docker push 10.10.1.1:30000/media-service-nt-es-bdx20261106t055020z-ctr:latest
++ docker image inspect 10.10.1.1:30000/media-service-nt-es-bdx20261106t055020z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/post-storage-service-nt-es-bdx20261106t055020z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_nt_bd_20261106t055020z/docker/post_storage_service_nt_es_bdx20261106t055020z_ctr
+Traceback (most recent call last):
+  File "/users/tomislav/blueprint-perf/utils/build_dsb_sn_nw.py", line 142, in <module>
+    build(args.out.resolve(), args.backend_manifest.resolve())
+  File "/users/tomislav/blueprint-perf/utils/build_dsb_sn_nw.py", line 111, in build
+    command(['docker', 'build', '--progress=plain', '-t', image, context],
+  File "/users/tomislav/blueprint-perf/utils/prepare_dsb_sn_e2e.py", line 30, in command
+    return subprocess.run(list(map(str, argv)), check=True, **kwargs)
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['docker', 'build', '--progress=plain', '-t', '10.10.1.1:30000/post-storage-service-nt-es-bdx20261106t055020z-ctr:latest', '/users/tomislav/blueprint-perf/examples/dsb_sn/build_nt_bd_20261106t055020z/docker/post_storage_service_nt_es_bdx20261106t055020z_ctr']' returned non-zero exit status 1.

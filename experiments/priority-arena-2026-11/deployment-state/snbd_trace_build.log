@@ -1,0 +1,185 @@
++ docker pull golang:1.27.2-bookworm
+1.27.2-bookworm: Pulling from library/golang
+8cb71386cfcf: Already exists
+a4edf9c328e8: Already exists
+c6c71fff0869: Already exists
+e27d95d86248: Already exists
+b2b6413ae8f3: Already exists
+018c58ecdb70: Already exists
+4f4fb700ef54: Already exists
+Digest: sha256:5cf287a799e6b94384bad13d16b14904c531f51ba65792237e122ce42b392f61
+Status: Downloaded newer image for golang:1.27.2-bookworm
+docker.io/library/golang:1.27.2-bookworm
++ docker image inspect golang:1.27.2-bookworm
++ docker pull gcr.io/distroless/base-debian12
+Using default tag: latest
+latest: Pulling from distroless/base-debian12
+a5789fc40e82: Already exists
+990a9c434e5e: Already exists
+39dc083afc39: Already exists
+bf7a4185f015: Already exists
+2780920e5dbf: Already exists
+7c12895b777b: Already exists
+3214acf345c0: Already exists
+52630fc75a18: Already exists
+dd64bf2dd177: Already exists
+b839dfae01f6: Already exists
+dcaa5a89b0cc: Already exists
+96ed2737ae31: Already exists
+235c3625d753: Already exists
+dc0fb75e565a: Already exists
+Digest: sha256:fabbf1c0c357a3d42550111351daed089b20a2c954df13ee2fcff60602515e84
+Status: Downloaded newer image for gcr.io/distroless/base-debian12:latest
+gcr.io/distroless/base-debian12:latest
++ docker image inspect gcr.io/distroless/base-debian12
++ docker pull busybox:1.35.0-uclibc
+1.35.0-uclibc: Pulling from library/busybox
+641a948ab596: Already exists
+Digest: sha256:e5877866756a3714cd11309f0b34e7c2c62406fdbfcae39c96beabb5dd4005a7
+Status: Downloaded newer image for busybox:1.35.0-uclibc
+docker.io/library/busybox:1.35.0-uclibc
++ docker image inspect busybox:1.35.0-uclibc
++ docker build --progress=plain -t 10.10.1.1:30000/composepost-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/composepost_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/composepost-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/composepost-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/hometimeline-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/hometimeline_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/hometimeline-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/hometimeline-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/media-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/media_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/media-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/media-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/post-storage-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/post_storage_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/post-storage-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/post-storage-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/socialgraph-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/socialgraph_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/socialgraph-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/socialgraph-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/text-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/text_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/text-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/text-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/uniqueid-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/uniqueid_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/uniqueid-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/uniqueid-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/urlshorten-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/urlshorten_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/urlshorten-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/urlshorten-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/user-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/user_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/user-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/user-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/usermention-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/usermention_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/usermention-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/usermention-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/usertimeline-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/usertimeline_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/usertimeline-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/usertimeline-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/wrk2api-service-v-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_v_bd_20261120t005253z/docker/wrk2api_service_v_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/wrk2api-service-v-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/wrk2api-service-v-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/composepost-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/composepost_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/composepost-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/composepost-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/hometimeline-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/hometimeline_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/hometimeline-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/hometimeline-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/media-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/media_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/media-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/media-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/post-storage-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/post_storage_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/post-storage-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/post-storage-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/socialgraph-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/socialgraph_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/socialgraph-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/socialgraph-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/text-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/text_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/text-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/text-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/uniqueid-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/uniqueid_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/uniqueid-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/uniqueid-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/urlshorten-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/urlshorten_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/urlshorten-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/urlshorten-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/user-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/user_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/user-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/user-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/usermention-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/usermention_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/usermention-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/usermention-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/usertimeline-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/usertimeline_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/usertimeline-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/usertimeline-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/wrk2api-service-pb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_pb_bd_20261120t005253z/docker/wrk2api_service_pb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/wrk2api-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/wrk2api-service-pb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/composepost-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/composepost_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/composepost-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/composepost-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/hometimeline-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/hometimeline_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/hometimeline-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/hometimeline-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/media-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/media_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/media-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/media-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/post-storage-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/post_storage_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/post-storage-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/post-storage-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/socialgraph-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/socialgraph_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/socialgraph-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/socialgraph-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/text-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/text_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/text-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/text-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/uniqueid-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/uniqueid_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/uniqueid-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/uniqueid-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/urlshorten-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/urlshorten_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/urlshorten-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/urlshorten-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/user-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/user_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/user-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/user-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/usermention-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/usermention_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/usermention-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/usermention-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/usertimeline-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/usertimeline_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/usertimeline-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/usertimeline-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/wrk2api-service-cgpb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_cgpb_bd_20261120t005253z/docker/wrk2api_service_cgpb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/wrk2api-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/wrk2api-service-cgpb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/composepost-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/composepost_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/composepost-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/composepost-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/hometimeline-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/hometimeline_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/hometimeline-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/hometimeline-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/media-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/media_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/media-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/media-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/post-storage-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/post_storage_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/post-storage-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/post-storage-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/socialgraph-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/socialgraph_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/socialgraph-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/socialgraph-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/text-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/text_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/text-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/text-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/uniqueid-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/uniqueid_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/uniqueid-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/uniqueid-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/urlshorten-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/urlshorten_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/urlshorten-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/urlshorten-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/user-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/user_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/user-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/user-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/usermention-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/usermention_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/usermention-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/usermention-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/usertimeline-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/usertimeline_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/usertimeline-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/usertimeline-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker build --progress=plain -t 10.10.1.1:30000/wrk2api-service-sb-es-bdx20261120t005253z-ctr:latest /users/tomislav/blueprint-perf/examples/dsb_sn/build_sb_bd_20261120t005253z/docker/wrk2api_service_sb_es_bdx20261120t005253z_ctr
++ docker push 10.10.1.1:30000/wrk2api-service-sb-es-bdx20261120t005253z-ctr:latest
++ docker image inspect 10.10.1.1:30000/wrk2api-service-sb-es-bdx20261120t005253z-ctr:latest

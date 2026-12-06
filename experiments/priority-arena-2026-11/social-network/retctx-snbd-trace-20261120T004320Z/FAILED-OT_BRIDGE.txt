@@ -1,0 +1,5 @@
+Failed at deploy, 2026-11-20 00:47 UTC: every application service panicked at startup with "tracing invariant broken:
+OT_BRIDGE is one of v, vanilla, pb, path, rc, cgpb, sb or empty (kind=pb_es_bd)". utils/build_deploy_dsb.sh derived
+OT_BRIDGE from the spec docker_pb_es_bd without stripping _bd. Fixed 2026-11-19 (strip _bd); the trace source
+retctx-snbd-trace-src-20261119T235341Z was built with the bad value and is not used again. Chain stopped by hand; pod
+logs in failure-logs/.

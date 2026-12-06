@@ -1,0 +1,13 @@
+18:13:49 campaign: snapshots off; workload compose; protocol ramp; collector 10.10.1.1:30000/otelcontribcol@sha256:013c6f48cd779018664ea15729eb2998e7a6a275e0f78132dec7314f46aa67e4; derive extra '--priority-arena'; runs pb:arena-r2
+18:13:49 reusing built source /users/tomislav/deployments/dsb-sn/retctx-snbd-nt-src-20261106T055932Z
+18:13:49 reusing built source /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-src-20261106T061038Z
+18:13:49 start pb (arena-r2)
+18:13:58 derived and fitted /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261117T181357Z
+18:13:58 run /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261117T181357Z
+  File "/users/tomislav/blueprint-perf/utils/run_dsb_sn_e2e.py", line 40, in execute
+    return subprocess.run(list(map(str, argv)), check=True, timeout=timeout, **kwargs)
+  File "/usr/lib/python3.10/subprocess.py", line 526, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['kubectl', '-n', 'dsb-sn', 'rollout', 'restart', 'deployment/composepost-service-pb-es-bdx20261106t061038z']' returned non-zero exit status 1.
+18:15:31 RUN FAILED /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261117T181357Z (logs in /users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261117T181357Z/failure-logs)
+18:15:31 CHAIN COMPLETE (failed runs: pb:/users/tomislav/deployments/dsb-sn/retctx-snbd-trace-20261117T181357Z)

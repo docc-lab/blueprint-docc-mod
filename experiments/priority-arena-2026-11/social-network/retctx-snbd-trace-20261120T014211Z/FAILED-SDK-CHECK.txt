@@ -1,0 +1,4 @@
+Not a measurement. Stopped at the first load (warmup-settle) by the runner's pre-load SDK check, which then also
+selected the node agents (they carry BRIDGE_KIND but run no SDK, so they log no metrics line). The services were
+correct: deploy-time discovery all ok, every service metrics line cpd_min=2 cpd_max=6. Check fixed 2026-11-20
+(service pods only, as sdk_states). The adaptive root (T014211Z) was torn down by hand when the chain was stopped.

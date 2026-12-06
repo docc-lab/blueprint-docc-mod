@@ -1,0 +1,53 @@
+2026-11-20T00:47:35.768296948Z Running socialgraph_service_pb_es_bdx20261119t235341z_ctr
+2026-11-20T00:47:35.768343990Z Required environment variables:
+2026-11-20T00:47:35.768353372Z   OTELCOL_PB_ES_BDX20261119T235341Z_DIAL_ADDR=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:35.768360588Z   SOCIAL_CACHE_PB_ES_BDX20261119T235341Z_DIAL_ADDR=social-cache-pb-es-bdx20261119t235341z-ctr:6379
+2026-11-20T00:47:35.768369813Z   SOCIAL_DB_PB_ES_BDX20261119T235341Z_DIAL_ADDR=social-db-pb-es-bdx20261119t235341z-ctr:27017
+2026-11-20T00:47:35.768377087Z   SOCIALGRAPH_SERVICE_PB_ES_BDX20261119T235341Z_GRPC_BIND_ADDR=0.0.0.0:12345
+2026-11-20T00:47:35.768383972Z   USER_SERVICE_PB_ES_BDX20261119T235341Z_GRPC_DIAL_ADDR=user-service-pb-es-bdx20261119t235341z-ctr:12345
+2026-11-20T00:47:35.768571408Z socialgraph_service_pb_es_bdx20261119t235341z_ctr started socialgraph_service_pb_es_bdx20261119t235341z_proc
+2026-11-20T00:47:35.775125004Z 2026/11/20 00:47:35 INFO Running socialgraph_service_pb_es_bdx20261119t235341z_proc
+2026-11-20T00:47:35.775240273Z 2026/11/20 00:47:35 INFO social_cache_pb_es_bdx20261119t235341z.dial_addr = social-cache-pb-es-bdx20261119t235341z-ctr:6379
+2026-11-20T00:47:35.775260035Z 2026/11/20 00:47:35 INFO social_db_pb_es_bdx20261119t235341z.dial_addr = social-db-pb-es-bdx20261119t235341z-ctr:27017
+2026-11-20T00:47:35.775268592Z 2026/11/20 00:47:35 INFO socialgraph_service_pb_es_bdx20261119t235341z.grpc.bind_addr = 0.0.0.0:12345
+2026-11-20T00:47:35.775275616Z 2026/11/20 00:47:35 INFO user_service_pb_es_bdx20261119t235341z.grpc.dial_addr = user-service-pb-es-bdx20261119t235341z-ctr:12345
+2026-11-20T00:47:35.775282485Z 2026/11/20 00:47:35 INFO otelcol_pb_es_bdx20261119t235341z.dial_addr = otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:35.775429444Z 2026/11/20 00:47:35 INFO socialgraph_service_pb_es_bdx20261119t235341z_proc built socialgraph_service_pb_es_bdx20261119t235341z_proc.stdoutmetriccollector (*opentelemetry.StdoutMetricCollector)
+2026-11-20T00:47:35.775449841Z 2026/11/20 00:47:35 INFO socialgraph_service_pb_es_bdx20261119t235341z_proc built socialgraph_service_pb_es_bdx20261119t235341z_proc.logger (*slogger.SLogger)
+2026-11-20T00:47:35.775467322Z 2026/11/20 00:47:35 INFO socialgraph_service_pb_es_bdx20261119t235341z_proc built social_cache_pb_es_bdx20261119t235341z.dial_addr (string) = social-cache-pb-es-bdx20261119t235341z-ctr:6379
+2026-11-20T00:47:35.775487003Z [REDIS] Client created for social-cache-pb-es-bdx20261119t235341z-ctr:6379: PoolSize=20 (0 means default: 10*CPU), MinIdleConns=0, MaxRetries=3
+2026-11-20T00:47:35.775506591Z [REDIS] Pool stats for social-cache-pb-es-bdx20261119t235341z-ctr:6379: TotalConns=0, IdleConns=0, StaleConns=0, Hits=0, Misses=0
+2026-11-20T00:47:35.775520042Z 2026/11/20 00:47:35 INFO socialgraph_service_pb_es_bdx20261119t235341z_proc built social_cache_pb_es_bdx20261119t235341z.client (*redis.RedisCache)
+2026-11-20T00:47:35.775561206Z 2026/11/20 00:47:35 INFO socialgraph_service_pb_es_bdx20261119t235341z_proc built social_db_pb_es_bdx20261119t235341z.dial_addr (string) = social-db-pb-es-bdx20261119t235341z-ctr:27017
+2026-11-20T00:47:35.775487894Z [REDIS] Client created for social-cache-pb-es-bdx20261119t235341z-ctr:6379: PoolSize=20 (0 means default: 10*CPU), MinIdleConns=0, MaxRetries=3
+2026-11-20T00:47:35.775590712Z [REDIS] Pool stats for social-cache-pb-es-bdx20261119t235341z-ctr:6379: TotalConns=0, IdleConns=0, StaleConns=0, Hits=0, Misses=0
+2026-11-20T00:47:35.775658309Z 2026/11/20 00:47:35 INFO socialgraph_service_pb_es_bdx20261119t235341z_proc built social_db_pb_es_bdx20261119t235341z.client (*mongodb.MongoDB)
+2026-11-20T00:47:35.775678423Z 2026/11/20 00:47:35 INFO socialgraph_service_pb_es_bdx20261119t235341z_proc built otelcol_pb_es_bdx20261119t235341z.dial_addr (string) = otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:35.775702352Z 2026/11/20 00:47:35 INFO 🔵 Creating new PathBridgeProcessor agentEndpoint=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:35.775716795Z 2026/11/20 00:47:35 INFO 🔵 Using endpoint endpoint=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:35.775817365Z 2026/11/20 00:47:35 INFO ✅ PathBridgeProcessor created successfully
+2026-11-20T00:47:35.775831172Z 2026/11/20 00:47:35 INFO 🔵 Ancestry mode configured mode="\x00"
+2026-11-20T00:47:35.775838851Z 2026/11/20 00:47:35 INFO 🔵 About to fetch full config
+2026-11-20T00:47:35.778239734Z 2026/11/20 00:47:35 INFO Config discovery successful attempt=1 waited=2ms config_keys=3
+2026-11-20T00:47:35.778324201Z 2026/11/20 00:47:35 INFO Fetched config JSON config="{\n  \"cpd_max\": 6,\n  \"cpd_min\": 2,\n  \"reverse_policy\": \"inverse_depth\"\n}"
+2026-11-20T00:47:35.778345246Z 2026/11/20 00:47:35 INFO Successfully discovered full config config_keys=3 checkpoint_distance=0 cpd_min=2 cpd_max=6 reverse_policy=inverse_depth reverse_probability=0 reverse_passthrough=false
+2026-11-20T00:47:35.778356910Z 2026/11/20 00:47:35 INFO 🟢 Successfully fetched full config config_keys=3
+2026-11-20T00:47:35.778367739Z 2026/11/20 00:47:35 INFO ✅ OTCollectorTracer initialized bridge_kind=pb addr=otelcol-pb-es-bdx20261119t235341z-ctr:4317
+2026-11-20T00:47:35.778387985Z 2026/11/20 00:47:35 INFO socialgraph_service_pb_es_bdx20261119t235341z_proc built otelcol_pb_es_bdx20261119t235341z.client (*otelcol.OTCollectorTracer)
+2026-11-20T00:47:35.781952141Z panic: tracing invariant broken: OT_BRIDGE is one of v, vanilla, pb, path, rc, cgpb, sb or empty (kind=pb_es_bd)
+2026-11-20T00:47:35.781979327Z 
+2026-11-20T00:47:35.781994152Z goroutine 1 [running]:
+2026-11-20T00:47:35.782009252Z github.com/blueprint-uservices/blueprint/runtime/core/backend.InvariantBroken({0xed0a42, 0x3f}, {0x3288dca71a98?, 0x194?, 0x16?})
+2026-11-20T00:47:35.782024867Z 	/src/runtime/core/backend/invariant.go:32 +0x8b
+2026-11-20T00:47:35.782043978Z github.com/blueprint-uservices/blueprint/runtime/plugins/opentelemetry/interceptors.variantFor({0xe9c61c?, 0x1802630?})
+2026-11-20T00:47:35.782059986Z 	/src/runtime/plugins/opentelemetry/interceptors/interceptors.go:125 +0x1ec
+2026-11-20T00:47:35.782078130Z github.com/blueprint-uservices/blueprint/runtime/plugins/opentelemetry/interceptors.NewClientInterceptor({0x1995bc0?, 0x3288dca1cd20?}, {0x7fbaf04b6e00, 0x3288dc8ea288}, {0xe9c61c, 0x8})
+2026-11-20T00:47:35.782089590Z 	/src/runtime/plugins/opentelemetry/interceptors/interceptors.go:78 +0x7d
+2026-11-20T00:47:35.782113036Z main.set_socialgraph_service_pb_es_bdx20261119t235341z_proc_Definitions.func10(0x3288dcaa0690)
+2026-11-20T00:47:35.782125521Z 	/src/socialgraph_service_pb_es_bdx20261119t235341z_proc/socialgraph_service_pb_es_bdx20261119t235341z_proc.go:214 +0x92
+2026-11-20T00:47:35.782138922Z github.com/blueprint-uservices/blueprint/runtime/plugins/golang.(*Namespace).Get(0x3288dcaa0690, {0xeceeda, 0x3c}, {0x1789770, 0x3288dc92a4d0})
+2026-11-20T00:47:35.782147557Z 	/src/runtime/plugins/golang/namespace.go:456 +0x2d0
+2026-11-20T00:47:35.782154586Z github.com/blueprint-uservices/blueprint/runtime/plugins/golang.(*NamespaceBuilder).Build(0x3288dc989080, {0x1995b50, 0x1a54820})
+2026-11-20T00:47:35.782161560Z 	/src/runtime/plugins/golang/namespace.go:240 +0x2d7
+2026-11-20T00:47:35.782168237Z main.main()
+2026-11-20T00:47:35.782174764Z 	/src/socialgraph_service_pb_es_bdx20261119t235341z_proc/main.go:77 +0xf8
