@@ -5,9 +5,7 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/json"
-	"errors"
 	"fmt"
-	"io"
 	"log/slog"
 	"net/http"
 	"strconv"
@@ -252,17 +250,12 @@ func NewStructuralBridgeProcessor(ctx context.Context, agentEndpoint string, con
 
 	// Fetch full config from config discovery endpoint
 	slog.Info("🔵 About to fetch full config")
+	// Tomislav-RetCtx: no fallback to defaults (every span a checkpoint): discoverConfig waits for the agent.
 	if err := processor.fetchFullConfig(ctx); err != nil {
-		if errors.Is(err, errInvalidCheckpointRange) || errors.Is(err, errInvalidReversePolicy) {
-			_ = conn.close()
-			return nil, err
-		}
-		slog.Error("❌ Failed to fetch full config", "error", err)
-		// Don't fail initialization if config fetch fails - continue with empty config
-		slog.Warn("⚠️ Continuing with empty config map")
-	} else {
-		slog.Info("🟢 Successfully fetched full config", "config_keys", len(processor.configMap))
+		_ = conn.close()
+		return nil, err
 	}
+	slog.Info("🟢 Successfully fetched full config", "config_keys", len(processor.configMap))
 
 	// Start background worker for batch export
 	processor.wg.Add(1)
@@ -301,6 +294,11 @@ func (p *StructuralBridgeProcessor) logMetrics() {
 	hpDepth := len(p.hpBuf)
 	lpDepth := len(p.lpBuf)
 	p.eventsLock.Unlock()
+	// Tomislav-RetCtx: the configuration in force goes on the line too; the experiment runner checks it
+	// before every load run (utils/run_dsb_sn_nw.py, check_sdk_config).
+	p.configLock.RLock()
+	cpd, rng := p.checkpointDistance, p.checkpointRange
+	p.configLock.RUnlock()
 	slog.Info("sb_processor_metrics",
 		"spans_received", atomic.LoadInt64(&p.spansReceived),
 		"spans_flushed", atomic.LoadInt64(&p.spansFlushed),
@@ -323,6 +321,9 @@ func (p *StructuralBridgeProcessor) logMetrics() {
 		"lp_buffer_depth", lpDepth,
 		"dee_dropped", atomic.LoadInt64(&p.deeDropped),
 		"dee_chan_depth", len(p.delayedEndEventsChan),
+		"cpd", cpd,
+		"cpd_min", rng.min,
+		"cpd_max", rng.max,
 	)
 	// Tomislav-RetCtx: SDK retry gauges on their own line (sdk_retry.go; parsed as BRIDGES_RETRY)
 	sdkRetry.logMetrics()
@@ -532,7 +533,12 @@ func structuralInputsFrom(parent context.Context) (in structuralInputs) {
 	if bag := backend.GetBaggageFromContext(parent); bag != nil {
 		in.br = bag[BaggageBRKey]
 	}
-	in.seqNum, _ = parent.Value("seqNum").(int)
+	if v := parent.Value("seqNum"); v != nil {
+		var isInt bool
+		if in.seqNum, isInt = v.(int); !isInt || in.seqNum < 1 { // Tomislav-RetCtx: invariants.go
+			brokenInt("a span's child ordinal (seqNum) is an int >= 1", "seqNum", in.seqNum, 1)
+		}
+	}
 	if in.seqNum == 2 {
 		in.parentID = trace.SpanFromContext(parent).SpanContext().SpanID()
 	}
@@ -574,7 +580,19 @@ func (p *StructuralBridgeProcessor) startStructural(s sdktrace.ReadWriteSpan, in
 		parentTTL, raw = p.checkpointRange.unwrap(raw)
 		var ok bool
 		parentDepth, anchor, distance, inherited, parentHA, tail, ok = scanStructuralBR(raw)
-		hasParent = ok && (!p.checkpointRange.enabled() || int(parentTTL) < distance)
+		// Tomislav-RetCtx: invariants (invariants.go): the parent's `_br` was written by this bridge
+		// (below), so it scans, and in range mode its TTL counts down below its distance.  It used to
+		// be dropped silently, starting a new window.
+		if !ok {
+			brokenRule("the parent's `_br` scans as an S-Bridge window")
+		}
+		if p.checkpointRange.enabled() && int(parentTTL) >= distance {
+			brokenInt("a window's TTL is below its distance", "ttl", int(parentTTL), distance)
+		}
+		hasParent = true
+		if in.seqNum < 1 { // a child of a bridge span took its ordinal from the parent's counter
+			brokenInt("an S-Bridge span with a parent window has a child ordinal >= 1", "seqNum", in.seqNum, 1)
+		}
 	}
 	cpd := int(p.checkpointDistance)
 	if cpd < 1 {
@@ -599,7 +617,13 @@ func (p *StructuralBridgeProcessor) startStructural(s sdktrace.ReadWriteSpan, in
 		}
 		inherited, parentHA, tail = nil, nil, rawStructuralTail{}
 	}
+	if distance < 1 || distance > len(checkpointBlooms) { // Tomislav-RetCtx: byte(distance-1) on the wire
+		brokenInt("a window's distance is 1..256", "distance", distance, len(checkpointBlooms))
+	}
 	geometry := checkpointBlooms[distance-1]
+	if inherited != nil && len(inherited) != geometry.bytes { // Tomislav-RetCtx: scanStructuralBR's width
+		brokenInt("an inherited Bloom has its distance's width", "bytes", len(inherited), geometry.bytes)
+	}
 	filter := bloom.NewFromBytes(inherited, geometry.m, geometry.k) // copies inherited
 
 	// CG core: fan-out witnesses follow the CGPB rule. The first-started child
@@ -689,6 +713,9 @@ func (p *StructuralBridgeProcessor) OnEnd(s sdktrace.ReadOnlySpan) {
 	// conversion; the span's wire state is taken (and freed) here.
 	attrs := s.Attributes()
 	w := bridgeWires.take(s.SpanContext().SpanID())
+	if w == nil { // Tomislav-RetCtx: invariant (invariants.go): startStructural stores one for every span
+		brokenRule("an S-Bridge span ends with the wire entry its OnStart stored")
+	}
 	for _, attr := range attrs {
 		if attr.Key != "remEndEvents" {
 			continue
@@ -696,7 +723,10 @@ func (p *StructuralBridgeProcessor) OnEnd(s sdktrace.ReadOnlySpan) {
 		// Tomislav-RetCtx: raw bytes (the wrapper and the interceptor write them unencoded).
 		if summary := []byte(attr.Value.AsString()); len(summary) > 0 {
 			d, valid := structuralDelayedFromServer(s.SpanContext().TraceID(), s.SpanContext().SpanID(), summary)
-			if !valid || len(d.ends) == 0 {
+			if !valid { // Tomislav-RetCtx: written by this process's server instrumentation (setRemEndEvents)
+				brokenRule("a remEndEvents summary decodes")
+			}
+			if len(d.ends) == 0 {
 				continue
 			}
 			select {
@@ -814,7 +844,7 @@ func (p *StructuralBridgeProcessor) parseCheckpointDistance(config map[string]in
 // fetchFullConfig fetches the full config from the config discovery endpoint
 func (p *StructuralBridgeProcessor) fetchFullConfig(ctx context.Context) error {
 	// Try to fetch config from the discovery endpoint with retries
-	config, err := p.fetchFullConfigFromEndpointWithRetries(ctx)
+	config, err := discoverConfig(ctx, p.httpClient, p.getConfigDiscoveryEndpoint())
 	if err != nil {
 		return fmt.Errorf("failed to fetch full config: %w", err)
 	}
@@ -856,78 +886,6 @@ func (p *StructuralBridgeProcessor) fetchFullConfig(ctx context.Context) error {
 		"reverse_policy", policy.mode, "reverse_probability", policy.probability,
 		"reverse_passthrough", policy.passthrough)
 	return nil
-}
-
-// fetchFullConfigFromEndpointWithRetries fetches config from the discovery endpoint with retries
-func (p *StructuralBridgeProcessor) fetchFullConfigFromEndpointWithRetries(ctx context.Context) (map[string]interface{}, error) {
-	configDiscoveryEndpoint := p.getConfigDiscoveryEndpoint()
-	url := fmt.Sprintf("http://%s/getFullConfig", configDiscoveryEndpoint)
-
-	// Retry loop with 1-second intervals
-	for attempt := 1; attempt <= 60; attempt++ { // Max 60 attempts (60 seconds)
-		slog.Debug("Attempting config discovery", "attempt", attempt, "endpoint", url)
-
-		// Create a new request for each attempt
-		req, err := http.NewRequestWithContext(ctx, "GET", url, nil)
-		if err != nil {
-			return nil, fmt.Errorf("failed to create HTTP request: %w", err)
-		}
-
-		resp, err := p.httpClient.Do(req)
-		if err != nil {
-			slog.Debug("Config discovery attempt failed, will retry", "attempt", attempt, "error", err)
-			if attempt < 30 {
-				time.Sleep(1 * time.Second)
-				continue
-			}
-			return nil, fmt.Errorf("failed to make HTTP request after %d attempts: %w", attempt, err)
-		}
-		defer resp.Body.Close()
-
-		if resp.StatusCode != http.StatusOK {
-			slog.Debug("Config discovery endpoint returned non-OK status, will retry", "attempt", attempt, "status", resp.StatusCode)
-			if attempt < 30 {
-				time.Sleep(1 * time.Second)
-				continue
-			}
-			return nil, fmt.Errorf("config discovery endpoint returned status %d after %d attempts", resp.StatusCode, attempt)
-		}
-
-		body, err := io.ReadAll(resp.Body)
-		if err != nil {
-			slog.Debug("Failed to read response body, will retry", "attempt", attempt, "error", err)
-			if attempt < 30 {
-				time.Sleep(1 * time.Second)
-				continue
-			}
-			return nil, fmt.Errorf("failed to read response body after %d attempts: %w", attempt, err)
-		}
-
-		var configResp ConfigResponse
-		if err := json.Unmarshal(body, &configResp); err != nil {
-			slog.Debug("Failed to parse config response, will retry", "attempt", attempt, "error", err)
-			if attempt < 30 {
-				time.Sleep(1 * time.Second)
-				continue
-			}
-			return nil, fmt.Errorf("failed to parse config response after %d attempts: %w", attempt, err)
-		}
-
-		if configResp.Config == nil {
-			slog.Debug("Empty config in response, will retry", "attempt", attempt)
-			if attempt < 30 {
-				time.Sleep(1 * time.Second)
-				continue
-			}
-			return nil, fmt.Errorf("empty config in response after %d attempts", attempt)
-		}
-
-		// Success! Return the config
-		slog.Info("Config discovery successful", "attempt", attempt, "config_keys", len(configResp.Config))
-		return configResp.Config, nil
-	}
-
-	return nil, fmt.Errorf("config discovery failed after 60 attempts")
 }
 
 // getConfigMap returns the config map, with thread-safe access
