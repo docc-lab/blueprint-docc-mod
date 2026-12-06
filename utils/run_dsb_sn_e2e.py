@@ -113,6 +113,9 @@ def log_metrics(text):
     for line in text.splitlines():
         # Tomislav-RetCtx: BRIDGES_RETRY = SDK one-shot retry gauges (runtime/plugins/otelcol/sdk_retry.go)
         key = next((key for key in ('_processor_metrics', 'BRIDGES_RETRY', 'BRIDGES_RT') if key in line), None)
+        # Tomislav-RetCtx: the priorityarena receiver's line carries the same hp/lp counter names
+        if key is None and 'priority_arena_metrics' in line:
+            key = '_processor_metrics'
         if key:
             found[key] = {name: float(value) for name, value in
                           re.findall(r'"?(\w+)"?\s*(?:=|:)\s*(-?\d+(?:\.\d+)?(?:e[+-]?\d+)?)', line)}
@@ -164,7 +167,9 @@ def snapshot(namespace, variant, directory):
                 # Tomislav-RetCtx (2026-09-25): RETCTX_LOG_TAIL (default 2000; -1 = whole log) -- per-second SDK / agent
                 # counters over a whole 600 s bursty point need more than 2000 lines (error lines flood the tail)
                 jobs.append((pool.submit(kube, namespace, 'logs', name, f"--tail={os.environ.get('RETCTX_LOG_TAIL', '2000')}"), 'logs', name))
-        for i in range(1, 10):
+        # Tomislav-RetCtx (2026-10-30): node-10 and node-11 too (fit_cluster_8core_sn places usertimeline-db, urlshorten-db
+        # and userid there; the hotel fit uses node-10..14 for stores)
+        for i in range(1, 15):
             node = f'node-{i}'
             jobs.append((pool.submit(kube, namespace, 'get', '--raw',
                          f'/api/v1/nodes/{node}/proxy/stats/summary'), 'node', node))
@@ -457,8 +462,9 @@ def settle_trace_samples(case, directory):
         try:
             with ThreadPoolExecutor(max_workers=8) as pool:
                 metrics = list(pool.map(lambda ip: prometheus(get_http(f'http://{ip}:8888/metrics')), collectors))
+            # Tomislav-RetCtx: a priorityarena receiver queues in its arena, not in an exporter queue
             observation['collector_queue'] = sum(value for m in metrics for name, value in m.items()
-                                                 if 'exporter_queue_size' in name)
+                                                 if 'exporter_queue_size' in name or 'priorityarena_blocks_used' in name)
             text = get_http(f'http://{jaeger}:14269/metrics')
             observation['jaeger_queue'] = sum(float(v) for v in re.findall(
                 r'^jaeger_collector_queue_length(?:\{.*\})?\s+(\S+)', text, re.M))
@@ -470,7 +476,7 @@ def settle_trace_samples(case, directory):
             if gateways:
                 gw_metrics = [prometheus(get_http(f'http://{ip}:8888/metrics')) for ip in gateways]
                 observation['gateway_queue'] = sum(value for m in gw_metrics for name, value in m.items()
-                                                   if 'exporter_queue_size' in name)
+                                                   if 'exporter_queue_size' in name or 'priorityarena_blocks_used' in name)
             empty = all(observation[key] == 0 for key in
                         ('collector_queue', 'jaeger_queue', 'elasticsearch_pending_writes', 'gateway_queue')
                         if key in observation)

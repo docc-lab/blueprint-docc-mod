@@ -18,7 +18,7 @@ import subprocess
 import yaml
 
 from prepare_dsb_sn_e2e import write_json, REPO
-from prepare_dsb_sn_nw import (BACKEND_TUNING, BACKENDS, BRIDGES, CLICKHOUSE, COLLECTOR_PROFILES, GATEWAY, STORE_TUNINGS,
+from prepare_dsb_sn_nw import (ARENA_PERCENTAGES, ARENA_GOMEMLIMIT, arena_marks, BACKEND_TUNING, BACKENDS, BRIDGES, CLICKHOUSE, COLLECTOR_PROFILES, GATEWAY, STORE_TUNINGS,
                                collector_config, cpu_count,
                                install_clickhouse_backend,
                                set_reverse, tune_backend)
@@ -72,14 +72,14 @@ def storage_dirs(root):
 
 def retune_collectors(documents, kind, variant, profile, backend='jaeger', app='sn', priority_extra=None, gomaxprocs=None,
                       collector_image=None, priority_receiver=False, priority_queue=False, pprof=False,
-                      compression=None, discovery=None):
+                      compression=None, discovery=None, priority_arena=False):
     """Replace the collector ConfigMap and DaemonSet resources for a different profile.
     Tomislav-RetCtx: priority_extra / gomaxprocs ('auto' = the agent's CPU limit) / collector_image
     (a digest reference) are optional collector-behaviour switches; None leaves everything as before."""
     spec = COLLECTOR_PROFILES[profile]
     config = collector_config(kind, variant, profile, backend, app=app, priority_extra=priority_extra,
                               priority_receiver=priority_receiver, priority_queue=priority_queue, pprof=pprof,
-                              compression=compression, discovery=discovery)
+                              compression=compression, discovery=discovery, priority_arena=priority_arena)
     touched = []
     for doc in documents:
         if not doc:
@@ -92,6 +92,8 @@ def retune_collectors(documents, kind, variant, profile, backend='jaeger', app='
             for container in doc['spec']['template']['spec']['containers']:
                 container['resources'] = {key: dict(spec['resources']) for key in ('requests', 'limits')}
                 environment(container, spec['env'])
+                if priority_arena and kind in BRIDGES:  # Tomislav-RetCtx: the arena is outside the Go heap
+                    environment(container, {'GOMEMLIMIT': ARENA_GOMEMLIMIT['agent']})
                 if gomaxprocs == 'auto':
                     environment(container, {'GOMAXPROCS': cpu_count(spec['resources']['cpu'])})
                 if collector_image:
@@ -107,10 +109,10 @@ def derive(source, root, kinds, repetitions, note, profile='passthrough', revers
            gateway_cpu=None, store='nowork', collector_image=None, gomaxprocs=None, us_margin_mode=None,
            gateway_lp_refusal=None, sdk_retry=None, sdk_retry_delay_ms=None, priority_receiver=False,
            cpu_shed_threshold=None, gateway_cpu_shed_threshold=None, cpu_target=None, gateway_cpu_target=None,
-           priority_queue=False, gateway_priority_queue=False, pprof=False, agent_compression=None, app_pprof=False,
+           priority_queue=False, gateway_priority_queue=False, priority_arena=False, pprof=False, agent_compression=None, app_pprof=False,
            app_gc_memlimit=None, app_gctrace=False, discovery_override=None, plateau_stop=False, knee_windows=False,
            ramp_passes=None, pass_gap_seconds=60, first_pass=1, repeat_grid=False, seeds=None, trace_capture=True,
-           census=False, hotel_seed=None, workload=None):
+           census=False, hotel_seed=None, workload=None, lua_env=None, probe=None, redis_save=None, fresh_points=None):
     assert backend in BACKENDS, backend
     # Tomislav-RetCtx (user 2026-10-29): hotel_seed = dsb_hotel_seed spec text ('hotels=2000,users=5000,
     # reservations=20'): every hotel case gets a seeding Job and wait-seed init containers (real work only; the
@@ -193,14 +195,15 @@ def derive(source, root, kinds, repetitions, note, profile='passthrough', revers
         config = retune_collectors(documents, entry['kind'], entry['variant'], profile, backend, app,
                                    priority_extra=agent_extra, gomaxprocs=gomaxprocs, collector_image=collector_image,
                                    priority_receiver=priority_receiver, priority_queue=priority_queue, pprof=pprof,
-                                   compression=agent_compression, discovery=discovery)
+                                   compression=agent_compression, discovery=discovery, priority_arena=priority_arena)
         if backend == 'clickhouse':
             # Tomislav-RetCtx: Jaeger+Elasticsearch out, gateway collector + ClickHouse + shim in.
             namespace = next(d['metadata']['namespace'] for d in documents if d and d.get('kind') == 'DaemonSet')
             gateway = install_clickhouse_backend(documents, entry['kind'], entry['variant'], profile, namespace,
                                                  gateway_cpu=gateway_cpu, priority_extra=gateway_extra or None,
                                                  gomaxprocs=gomaxprocs, priority_receiver=priority_receiver,
-                                                 priority_queue=gateway_priority_queue, pprof=pprof)
+                                                 priority_queue=gateway_priority_queue, pprof=pprof,
+                                                 priority_arena=priority_arena)
             (case / 'gateway.yaml').write_text(yaml.safe_dump(gateway, sort_keys=False))
         # Tomislav-RetCtx: response-path propagation only exists for the bridges.
         # run_dsb_sn_nw.verify_deployment expects REVERSE_TRUSS=off on every non-bridge
@@ -270,7 +273,7 @@ def derive(source, root, kinds, repetitions, note, profile='passthrough', revers
                      gateway_cpu_shed_threshold=gateway_cpu_shed_threshold,
                      cpu_target=cpu_target, gateway_cpu_target=gateway_cpu_target, priority_queue=priority_queue,
                      gateway_priority_queue=gateway_priority_queue, pprof=pprof, agent_compression=agent_compression,
-                     discovery=discovery,
+                     discovery=discovery, priority_arena=priority_arena,
                      app_pprof=app_pprof, app_gc_memlimit=app_gc_memlimit, app_gctrace=app_gctrace, **({'census': True} if census else {}),
                      **({'hotel_seed': dsb_hotel_seed.spec_text(seed_spec), 'seeding': seeding} if seeding else {}),
                      collector_profile=profile, reverse_truss=reverse, derived_from=entry['case'])
@@ -311,6 +314,17 @@ def derive(source, root, kinds, repetitions, note, profile='passthrough', revers
                 gateway_cpu_shed_threshold=gateway_cpu_shed_threshold,
                 cpu_target=cpu_target, gateway_cpu_target=gateway_cpu_target, priority_queue=priority_queue,
                 gateway_priority_queue=gateway_priority_queue, agent_compression=agent_compression,
+                priority_arena=priority_arena,
+                **({'collector_pipeline_arena': 'bridges: priorityarena receiver on agents (forwards raw OTLP) and gateway '
+                    '(pipeline mode, 20,000 spans or 1 s, ClickHouse exporter queue off); '
+                    + (f"LP refused above {arena_marks(priority_arena)['lp']} % of the container"
+                       if not arena_marks(priority_arena).get('reserve') else
+                       f"LP refused below a checkpoint band of {arena_marks(priority_arena)['reserve']} % of the "
+                       f"container x max(1, checkpoint/LP bytes per span) (adaptive, 30 s window; "
+                       f"{arena_marks(priority_arena)['lp']} % until known)")
+                    + f", checkpoints above {arena_marks(priority_arena)['memory']} % once no LP is left; "
+                    f"GOMEMLIMIT agents {ARENA_GOMEMLIMIT['agent']}, gateway {ARENA_GOMEMLIMIT['gateway']}"}
+                   if priority_arena else {}),
                 app_gc_memlimit=app_gc_memlimit, app_gctrace=app_gctrace, discovery_override=discovery_override,
                 **({'census': True} if census else {}), case_order_note='single kind; no rotation')
     # Tomislav-RetCtx: stationary / bursty runs override the inherited ramp grid. The
@@ -336,10 +350,41 @@ def derive(source, root, kinds, repetitions, note, profile='passthrough', revers
     # Tomislav-RetCtx (user 2026-09-24): performance runs without trace sampling (loss evaluated separately)
     if not trace_capture:
         plan['trace_capture'] = False
+    # Tomislav-RetCtx (user 2026-11-05): fixed-rate probe points before and after every ramp (run_dsb_sn_nw.probe):
+    # CPU per request at one sub-knee rate, reported for every kind, and the drift between the two as the check
+    # that the ramp ran at a steady state.
+    if probe:
+        plan['probe'] = probe
+    # Tomislav-RetCtx (user 2026-11-06: "investigate if avoiding snapshots or altering snapshotting settings changes the
+    # intermittent bad points"): the Redis caches' RDB snapshot schedule (CONFIG SET save), applied right after the
+    # deploy (run_dsb_sn_nw.configure_redis); '' turns snapshots off. Omitted = the image default, as upstream
+    # DeathStarBench (docker-compose: plain redis; helm: a redis.conf without save lines), i.e.
+    # "3600 1 300 100 60 10000".
+    if redis_save is not None:
+        plan['redis_save'] = redis_save
+    # Tomislav-RetCtx (user 2026-11-11: "perhaps we need to reset every single time and then run a warmup and then just the
+    # main rate ... a fresher and better start every single time"): every ramp point gets its own fresh deployment
+    # (teardown, deploy, seeding, the usual settle and warm-up, the prefill), then warmup_seconds at the point's own
+    # rate, then the measured seconds_per_rate (run_dsb_sn_nw.fresh_point). The workload only adds data, so in one
+    # long-lived deployment every point starts from what all earlier points left; here every point starts from the
+    # same prefilled state. The opening / closing probes (a drift check across one deployment) do not apply.
+    if fresh_points:
+        assert not (probe or ramp_passes or knee_windows or repeat_grid), \
+            'fresh_points: one deployment per point; no probes, ramp passes, knee windows or repeat grid'
+        plan['fresh_points'] = dict(fresh_points, note='one fresh deployment per point: teardown, deploy, seeding, '
+                                    'settle + warm-up + prefill, then warmup_seconds at the point rate (wrk2, not '
+                                    'measured), then the measured point')
     # Tomislav-RetCtx (user 2026-10-29): the request mix and the seeded dataset are the campaign's, recorded in the plan
     if workload:
         plan['workload'] = dsb_hotel_seed.workload_for(app_name(cases[0]), workload, seed_spec)
         plan['request'] = plan['workload']['request']
+        # Tomislav-RetCtx (user 2026-10-30): workload knobs exported to the Lua script (search-hotels.lua
+        # STAY_MIN_NIGHTS / STAY_MAX_NIGHTS), recorded in the plan and in every point's command.json
+        if lua_env:
+            plan['workload']['lua_env'].update(lua_env)
+            plan['request'] += ' | lua env ' + ' '.join(f'{k}={v}' for k, v in sorted(lua_env.items()))
+    else:
+        assert not lua_env, '--lua-env needs --workload'
     if seed_spec:
         plan['hotel_seed'] = dict(seed_spec, spec=dsb_hotel_seed.spec_text(seed_spec))
         plan['seeding'] = ('seed_hotels.js Job seeds every database before its service starts (dsb_hotel_seed.install); '
@@ -418,6 +463,13 @@ if __name__ == '__main__':
     parser.add_argument('--gateway-priority-queue', action='store_true',
                         help="bridges' gateway: the same strict-priority queue stage in front of the ClickHouse exporter "
                              "(batch per priority, exporter sending_queue off, dispatch_workers = its num_consumers)")
+    parser.add_argument('--priority-arena', action='store_true',
+                        help="Tomislav-RetCtx: bridges' agents and gateway use the priorityarena receiver instead of the "
+                             "priority processor pipeline (requires --backend clickhouse and an admission profile)")
+    parser.add_argument('--arena-checkpoint-reserve', type=int, default=0, metavar='PERCENT',
+                        help="Tomislav-RetCtx (user 2026-11-19/20): with --priority-arena, make the LP limit adaptive: the top "
+                             "PERCENT of the container x max(1, checkpoint/LP bytes per span) is for checkpoints alone "
+                             "(0 = the fixed limit)")
     parser.add_argument('--agent-compression', choices=('none', 'gzip', 'zstd', 'snappy'), default=None,
                         help="agents' OTLP exporter compression (collector default gzip); applies to every kind")
     parser.add_argument('--app-gc-memlimit', default=None,
@@ -431,6 +483,9 @@ if __name__ == '__main__':
                         help='N full ramps back to back in one deployment per kind (pass 1 fixes the grid via the plateau stop)')
     parser.add_argument('--no-trace-capture', action='store_true', help='no per-point trace sampling (performance runs)')
     parser.add_argument('--seeds', type=int, nargs='+', default=None, help='explicit wrk2 seed per repetition')
+    parser.add_argument('--fresh-points', type=int, default=None, metavar='WARMUP_SECONDS',
+                        help='one fresh deployment (seeding, warm-up, prefill) per ramp point, then WARMUP_SECONDS at '
+                             'the point rate before the measured seconds_per_rate (plan fresh_points)')
     parser.add_argument('--repeat-grid', action='store_true',
                         help='fresh deployment per repetition; repetition 1 stops at the plateau, later ones re-run its grid')
     parser.add_argument('--first-pass', type=int, default=1, help='number of the first pass run here (2 = top up an n=1 sweep)')
@@ -450,6 +505,17 @@ if __name__ == '__main__':
     parser.add_argument('--workload', choices=('search', 'mixed', 'compose'), default=None,
                         help="request mix: hotel 'search' (default, SearchHandler only) or 'mixed' (DSB 60/39/0.5/0.5); "
                              "SN 'compose' (default) or 'mixed' (DSB 60/30/10)")
+    parser.add_argument('--probe-rate', type=int, default=None,
+                        help='fixed-rate probe point before and after every ramp (req/s); off when omitted')
+    parser.add_argument('--probe-seconds', type=int, default=60, help='length of each probe point')
+    parser.add_argument('--probe-cooldown', type=int, default=60,
+                        help='idle seconds between the end of the ramp (overloaded) and the closing probe')
+    parser.add_argument('--redis-save', default=None, metavar='SCHEDULE',
+                        help="Redis caches' RDB snapshot schedule set after the deploy (CONFIG SET save), e.g. '' for "
+                             "no snapshots; the image default when omitted")
+    parser.add_argument('--lua-env', action='append', default=[], metavar='KEY=VALUE',
+                        help="environment for the workload's Lua script, repeatable (needs --workload), e.g. "
+                             "STAY_MAX_NIGHTS=3 for search-hotels.lua")
     parser.add_argument('--app-pprof', action='store_true', help='BRIDGES_PPROF=:6060 on every service (in-app CPU profiling)')
     parser.add_argument('--pprof', action='store_true', help='pprof extension (:1777) on agents and gateway (profiling)')
     parser.add_argument('--sdk-retry', choices=('priority',), default=None,
@@ -478,6 +544,8 @@ if __name__ == '__main__':
                        gateway_cpu_shed_threshold=args.gateway_cpu_shed_threshold,
                        cpu_target=args.cpu_target, gateway_cpu_target=args.gateway_cpu_target,
                        priority_queue=args.priority_queue, gateway_priority_queue=args.gateway_priority_queue,
+                       priority_arena=(dict(ARENA_PERCENTAGES, reserve=args.arena_checkpoint_reserve)
+                                       if args.priority_arena and args.arena_checkpoint_reserve else args.priority_arena),
                        pprof=args.pprof, agent_compression=args.agent_compression, app_pprof=args.app_pprof,
                        app_gc_memlimit=args.app_gc_memlimit, app_gctrace=args.app_gctrace,
                        discovery_override={k: v for k, v in (('reverse_policy', args.reverse_policy), ('cpd_min', args.cpd_min),
@@ -487,5 +555,10 @@ if __name__ == '__main__':
                        plateau_stop=args.plateau_stop, knee_windows=args.knee_windows,
                        ramp_passes=args.ramp_passes, pass_gap_seconds=args.pass_gap_seconds,
                        first_pass=args.first_pass, repeat_grid=args.repeat_grid, seeds=args.seeds, census=args.census,
-                       trace_capture=not args.no_trace_capture, hotel_seed=args.hotel_seed, workload=args.workload):
+                       trace_capture=not args.no_trace_capture, hotel_seed=args.hotel_seed, workload=args.workload,
+                       lua_env=dict(kv.split('=', 1) for kv in args.lua_env),
+                       probe={'rate': args.probe_rate, 'seconds': args.probe_seconds,
+                              'cooldown_seconds': args.probe_cooldown} if args.probe_rate else None,
+                       redis_save=args.redis_save,
+                       fresh_points={'warmup_seconds': args.fresh_points} if args.fresh_points else None):
         print(case['name'], case['case'])

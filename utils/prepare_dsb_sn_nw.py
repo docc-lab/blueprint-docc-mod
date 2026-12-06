@@ -105,14 +105,16 @@ EXPORTER_RETRY = {'admission6040fr': ('200ms', '1s')}
 # forward the per-batch bridges-priority gRPC header to the gateway (headers_setter
 # extension + batch metadata_keys) so the gateway's priority processor sees LP vs HP.
 BACKENDS = ('jaeger', 'clickhouse')
+# Tomislav-RetCtx (2026-10-29): the registry was rebuilt empty on October 9; clickhouse/clickhouse-server:24.8 and
+# python:3.12-slim were pulled from Docker Hub and pushed, these are their digests there (state/hotel_dataset_chain.sh).
 CLICKHOUSE = {
-    'image': '10.10.1.1:30000/clickhouse-server@sha256:ba372d984df2746f0b2e853a80c60c7846f76de344fc0b4c7e6f1489e3868101',
+    'image': '10.10.1.1:30000/clickhouse-server@sha256:a968cf31cfa238623418355240a7e88030bdb0119aa4a03ca39686b35a1ab34e',
     'cpus': 16, 'memory': '64Gi', 'node': 'node-9',
     # The stock image confines the passwordless `default` user to localhost; the entrypoint
     # creates this user with network access instead (CLICKHOUSE_USER / CLICKHOUSE_PASSWORD).
     'user': 'otel', 'password': 'otel',
 }
-SHIM_IMAGE = '10.10.1.1:30000/python@sha256:9165ebb7bc67992e4676c44d79c681d27689ea923e6863e4ece8052aa1ebb061'
+SHIM_IMAGE = '10.10.1.1:30000/python@sha256:e971c7d513069edc5e859e6b71f0ddd504452e81ab4fcc634c0afcff12263841'
 # Gateway collector budget. Its watermarks are the same percentages as the agents' profile,
 # applied to this cgroup: at 2 GiB and 40/60 the LP-shed ceiling is 819 MiB, refuse-all 1229 MiB.
 GATEWAY = {'resources': {'cpu': '4', 'memory': '2Gi'},
@@ -151,7 +153,8 @@ def case_name(kind, ratio):
 
 
 def collector_config(kind, variant, profile='passthrough', backend='jaeger', app='sn', priority_extra=None,
-                     priority_receiver=False, priority_queue=False, pprof=False, compression=None, discovery=None):
+                     priority_receiver=False, priority_queue=False, pprof=False, compression=None, discovery=None,
+                     priority_arena=False):
     """Collector pipeline for a no-work case. See COLLECTOR_PROFILES for the two regimes.
     Tomislav-RetCtx: priority_extra (e.g. {'us_margin_mode': 'backlog'}) is merged into the
     bridges' priority processor config; None keeps the pre-existing config byte for byte."""
@@ -213,6 +216,9 @@ def collector_config(kind, variant, profile='passthrough', backend='jaeger', app
         use_priority_receiver(config)
     if priority_queue and kind in BRIDGES and 'priority' in config['processors']:
         use_priority_queue(config)
+    if priority_arena and kind in BRIDGES and 'priority' in config['processors']:
+        assert backend == 'clickhouse' and not (priority_receiver or priority_queue), (backend, priority_receiver, priority_queue)
+        use_priority_arena(config, arena_marks(priority_arena), forward=config['exporters']['otlp']['endpoint'])
     if pprof:
         use_pprof(config)
     if compression and 'otlp' in config['exporters']:
@@ -260,6 +266,63 @@ def use_priority_queue(config, exporter='otlp'):
     pipeline['processors'] = ['priority', 'batch', 'priority/queue']
 
 
+# Tomislav-RetCtx (user 2026-11-16): the priorityarena receiver (contrib fork, processor/priorityprocessor/
+# priorityarenareceiver) in place of the priority processor pipeline, on the bridges' agents and gateway. Its two marks are
+# shares of the container's memory limit (ARENA_PERCENTAGES): LP is refused once the arena holds the LP percentage,
+# checkpoints once it holds the memory percentage and no LP is left to evict. The arena is outside the Go heap, so
+# GOMEMLIMIT shrinks to what is left of the container.
+ARENA_GOMEMLIMIT = {'agent': '40MiB', 'gateway': '350MiB'}
+# Tomislav-RetCtx (user 2026-11-17): fixed marks on agents and gateway alike, not the profile's: LP refused at 50 % of the
+# container, checkpoints at 70 %. At the profile's 80 % the agents (about 44 MiB besides the arena) had about 15 MiB of
+# their 256 MiB to spare, and the gateway's RSS reached 1,957 MB of its 2 GiB.
+ARENA_PERCENTAGES = {'lp': 50, 'memory': 70}
+
+
+def arena_marks(priority_arena):
+    """Tomislav-RetCtx (user 2026-11-19, adaptive LP limit): priority_arena is True (ARENA_PERCENTAGES, a fixed LP
+    limit) or a dict of marks; one with 'reserve' makes the LP limit adaptive: a band at the top of the arena of
+    'reserve' % of the container x max(1, checkpoint/LP bytes per span) is for checkpoints alone (user 2026-11-20:
+    sized by the span size ratio), and 'lp' is the limit until the ratio is known."""
+    return priority_arena if isinstance(priority_arena, dict) else ARENA_PERCENTAGES
+
+
+def use_priority_arena(config, marks, forward=None):
+    """Agents (forward = the gateway endpoint): the receiver forwards raw OTLP itself; the pipeline keeps only a nop
+    exporter and the priority header no longer needs headers_setter. Gateway (forward None): the receiver decodes
+    batches of up to 20,000 spans (or what 1 s brings) into the pipeline, whose exporter must not queue."""
+    pipeline = config['service']['pipelines']['traces']
+    assert pipeline['processors'] == ['priority', 'batch'] and len(pipeline['receivers']) == 1, pipeline
+    config['receivers'].pop(pipeline['receivers'][0])
+    for name in ('priority', 'batch'):
+        config['processors'].pop(name)
+    if not config['processors']:
+        config.pop('processors')
+    grpc = {'endpoint': '0.0.0.0:4317'}
+    arena = {'grpc': grpc, 'memory_percentage': marks['memory'], 'lp_percentage': marks['lp']}
+    if marks.get('reserve'):
+        arena['checkpoint_reserve_percentage'] = marks['reserve']
+    if forward:
+        arena['forward'] = {'endpoint': forward}
+        config['exporters'].pop('otlp')
+        config['exporters']['nop'] = {}
+        pipeline['exporters'] = ['nop']
+        config.get('extensions', {}).pop('headers_setter', None)
+        extensions = [e for e in config['service'].get('extensions', []) if e != 'headers_setter']
+        if extensions:
+            config['service']['extensions'] = extensions
+        else:
+            config['service'].pop('extensions', None)
+            if not config.get('extensions'):
+                config.pop('extensions', None)
+    else:
+        grpc['max_recv_msg_size_mib'] = 64
+        arena.update(workers=4, max_batch_spans=20000, linger='1s')
+        config['exporters'][pipeline['exporters'][0]]['sending_queue'] = {'enabled': False}
+    config['receivers']['priorityarena'] = arena
+    pipeline['receivers'] = ['priorityarena']
+    pipeline['processors'] = []
+
+
 def use_priority_receiver(config, max_recv_msg_size_mib=None):
     """Tomislav-RetCtx: swap the stock OTLP receiver for 'priorityotlp' (the priority processor's
     pre-decode admission receiver, contrib fork processor/priorityprocessor/priorityotlpreceiver)
@@ -273,7 +336,7 @@ def use_priority_receiver(config, max_recv_msg_size_mib=None):
 
 
 def gateway_config(kind, variant, profile, priority_extra=None, priority_receiver=False, priority_queue=False,
-                   pprof=False):
+                   pprof=False, priority_arena=False):
     """Tomislav-RetCtx: the node-9 gateway collector: OTLP in, same admission processor as the
     agents, large batches, ClickHouse out. Client metadata is kept so the priority header the
     agents forward reaches the priority processor."""
@@ -313,6 +376,9 @@ def gateway_config(kind, variant, profile, priority_extra=None, priority_receive
                 use_priority_receiver(config, max_recv_msg_size_mib=64)
             if priority_queue:
                 use_priority_queue(config, exporter='clickhouse')
+            if priority_arena:
+                assert not (priority_receiver or priority_queue), (priority_receiver, priority_queue)
+                use_priority_arena(config, arena_marks(priority_arena))
         else:
             config['processors']['memory_limiter'] = {
                 'check_interval': '100ms', 'limit_percentage': limit, 'spike_limit_percentage': spike}
@@ -349,7 +415,8 @@ def _service(name, variant, namespace, ports):
 
 
 def install_clickhouse_backend(documents, kind, variant, profile, namespace, gateway_cpu=None, priority_extra=None,
-                               gomaxprocs=None, priority_receiver=False, priority_queue=False, pprof=False):
+                               gomaxprocs=None, priority_receiver=False, priority_queue=False, pprof=False,
+                               priority_arena=False):
     """Tomislav-RetCtx: rewrite a Blueprint manifest in place for the 'clickhouse' backend.
 
     Removes Elasticsearch, turns the jaeger-<variant>-ctr Deployment into the Jaeger-API shim
@@ -393,7 +460,10 @@ def install_clickhouse_backend(documents, kind, variant, profile, namespace, gat
         kept.append(doc)
     assert jaeger_seen, 'no jaeger Deployment to turn into the shim'
     documents[:] = kept
-    gateway = gateway_config(kind, variant, profile, priority_extra, priority_receiver, priority_queue, pprof)
+    gateway = gateway_config(kind, variant, profile, priority_extra, priority_receiver, priority_queue, pprof,
+                             priority_arena)
+    gw_env = dict(GATEWAY['env'], **({'GOMEMLIMIT': ARENA_GOMEMLIMIT['gateway']}
+                                     if priority_arena and kind in BRIDGES else {}))
     documents.append({'apiVersion': 'v1', 'kind': 'ConfigMap',
                       'metadata': _meta(f'jaegershim-{variant}-config', variant, namespace),
                       'data': {'retctx_jaeger_shim.py': shim_source}})
@@ -417,7 +487,7 @@ def install_clickhouse_backend(documents, kind, variant, profile, namespace, gat
         'args': ['--config=/etc/otelcol/gw/config.yaml'],
         # Tomislav-RetCtx: gomaxprocs='auto' pins GOMAXPROCS to the gateway's CPU limit (Go 1.24 does
         # not read the cgroup quota; unset it uses every core of the node).
-        'env': [{'name': k, 'value': str(v)} for k, v in GATEWAY['env'].items()] +
+        'env': [{'name': k, 'value': str(v)} for k, v in gw_env.items()] +
                ([{'name': 'GOMAXPROCS', 'value': str(cpu_count(gw_resources['cpu']))}] if gomaxprocs == 'auto' else []),
         'ports': [{'containerPort': 4317, 'protocol': 'TCP'}, {'containerPort': 8888, 'protocol': 'TCP'}],
         'resources': {key: dict(gw_resources) for key in ('requests', 'limits')},
@@ -444,6 +514,19 @@ def cpu_count(quantity):
     import math
     q = str(quantity)
     return max(1, math.ceil(float(q[:-1]) / 1000 if q.endswith('m') else float(q)))
+
+
+def app_gomaxprocs(quantity):
+    """Tomislav-RetCtx (user 2026-11-08: "set each container's gomaxprocs to something reasonable for its cpu limit"):
+    GOMAXPROCS for an application service with this CPU limit, the value the Go runtime itself picks in a container
+    when GOMAXPROCS is unset (Go 1.25+, runtime/cgroup_linux.go adjustCgroupGOMAXPROCS: ceil(limit), at least 2).
+    service_environment sets GOMAXPROCS=8 explicitly, which turns that rule off: after the 8-core cluster fit, 8 Ps ran
+    on CPU quotas of 1.5-6.5 cores, free to use up a quota early in its 100 ms CFS period and stall until the next."""
+    return max(2, cpu_count(quantity))
+
+
+GOMAXPROCS_RULE = ('per service: ceil(CPU limit), at least 2 (prepare_dsb_sn_nw.app_gomaxprocs, the Go runtime\'s own '
+                   'container default), set by the cluster fit; before 2026-11-08 every service ran GOMAXPROCS=8')
 
 
 def service_environment(kind, ratio):
@@ -586,11 +669,15 @@ def configure_manifests(documents, kind, ratio, variant, collector_image, namesp
     return out
 
 
-def prepare(root, namespace, collector_image, resume=False, kinds=None, realwork=False, provenance=None):
+def prepare(root, namespace, collector_image, resume=False, kinds=None, realwork=False, provenance=None, bounded=False):
     """Tomislav-RetCtx: realwork = the REAL Social Network workflow (examples/dsb_sn/workflow/socialnetwork,
     specs docker_<kind>_es, app 'snrw'; the runner seeds the social graph after every deploy) built with the
     same tooling as the no-work campaigns, so it can take the same collector / backend / GC stack. The root is
-    self-contained (plan, application-source hashes, monitor copied from `provenance`, the no-work matrix)."""
+    self-contained (plan, application-source hashes, monitor copied from `provenance`, the no-work matrix).
+    Tomislav-RetCtx (user 2026-11-05): bounded = the real-work layout with the snbounded workflow (specs
+    docker_<kind>_es_bd, app 'snbd', builds <kind>_bd_<stamp>); implies realwork."""
+    realwork = realwork or bounded
+    tag, spec_suffix, app = (('bd', '_bd', 'snbd') if bounded else ('rw', '', 'snrw') if realwork else ('nw', '_nw', 'sn'))
     stamp = root.name.rsplit('-', 1)[1].lower()
     extra = 'x' + stamp
     cases = []
@@ -598,12 +685,12 @@ def prepare(root, namespace, collector_image, resume=False, kinds=None, realwork
     selected = [(kind, ratio) for kind, ratio in CASES if not kinds or kind in kinds]
     for kind, ratio in selected:
         name = case_name(kind, ratio)
-        build_name = f'{kind}_{"rw" if realwork else "nw"}_{stamp}'
+        build_name = f'{kind}_{tag}_{stamp}'
         build = DSB / ('build_' + build_name)
         case = root / 'builds' / name
         write_json(root / 'prepare-status.json', {'state': 'running', 'case': name})
         if kind not in generated:
-            spec = f'docker_{kind}_es' + ('' if realwork else '_nw')
+            spec = f'docker_{kind}_es{spec_suffix}'
             argv = [REPO / 'utils/build_deploy_dsb.sh', '-s', spec, '-n', build_name,
                     '--extra', extra, '--gc', 'natural', '--collector', 'passthrough',
                     '--anti-affinity', '--wrk2api-deploy', '--skip-build']
@@ -623,35 +710,60 @@ def prepare(root, namespace, collector_image, resume=False, kinds=None, realwork
             generated[kind] = (build, variant, documents)
         build, variant, documents = generated[kind]
         configured = configure_manifests(documents, kind, ratio, variant, collector_image, namespace,
-                                         app='snrw' if realwork else 'sn')
+                                         app=app)
         case.mkdir(parents=True, exist_ok=resume)
         (case / 'manifest.yaml').write_text(yaml.safe_dump_all(configured, sort_keys=False))
         (case / 'collector.yaml').write_text(yaml.safe_dump(collector_config(kind, variant), sort_keys=False))
         command(['docker', 'run', '--rm', '-v', f'{case}/collector.yaml:/config.yaml:ro',
                  collector_image, 'validate', '--config=/config.yaml'])
         entry = {'name': name, 'kind': kind, 'sample_ratio': ratio, 'variant': variant,
-                 'spec': f'docker_{kind}_es' + ('' if realwork else '_nw'), 'build': str(build), 'case': str(case),
-                 **({'app': 'snrw'} if realwork else {}),
+                 'spec': f'docker_{kind}_es{spec_suffix}', 'build': str(build), 'case': str(case),
+                 **({'app': app} if realwork else {}),
                  'image_case': str(root / 'builds' / kind),
                  'collector_image': collector_image, 'namespace': namespace,
                  'backend_tuning': copy.deepcopy(BACKEND_TUNING)}
         write_json(case / 'case.json', entry)
         cases.append(entry)
         write_json(root / 'cases.json', cases)
-    if realwork:
-        import hashlib, shutil
-        tracked = ['examples/dsb_sn/workflow/socialnetwork', 'examples/dsb_sn/wiring/specs', 'runtime/plugins/otelcol',
-                   'runtime/core/backend', 'plugins/opentelemetry']
-        hashes = {str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest()
-                  for d in tracked for p in sorted((REPO / d).glob('*.go')) if not p.name.endswith('_test.go')}
-        write_json(root / 'application-source-hashes.json', hashes)
-        plan = json.loads((provenance / 'plan.json').read_text())
-        plan.update(app='snrw', application='DSB Social Network, REAL-WORK Blueprint workflow (examples/dsb_sn/workflow/'
-                    'socialnetwork): MongoDB + Redis backends; social graph (962 users, 37624 follows) seeded by '
-                    'DeathStarBench init_social_graph.py after every deploy', created=datetime_now())
-        write_json(root / 'plan.json', plan)
-        shutil.copy2(provenance / 'monitor_nw.py', root)
+    if realwork or provenance is not None:
+        write_provenance(root, app, realwork, bounded, provenance)
     write_json(root / 'prepare-status.json', {'state': 'complete', 'cases': len(cases)})
+
+
+def write_provenance(root, app, realwork, bounded, provenance):
+    """Tomislav-RetCtx: make the source root self-contained: application-source hashes, plan.json (from `provenance`,
+    retitled for this application) and monitor_nw.py. Tomislav-RetCtx (2026-11-20): the zero-work build too, given
+    --provenance; before, only real-work roots had these and a zero-work derive needed an older zero-work root."""
+    import hashlib, shutil
+    workflow = 'snbounded' if bounded else 'socialnetwork' if realwork else 'snnw'
+    tracked = ['examples/dsb_sn/workflow/' + workflow, 'examples/dsb_sn/wiring/specs',
+               'runtime/plugins/otelcol', 'runtime/core/backend', 'plugins/opentelemetry']
+    if bounded:
+        # Tomislav-RetCtx (2026-11-06): the Blueprint plugins and core the upstream-matching app relies on: Redis sorted-set
+        # calls, MongoDB findAndModify/indexes, raw memcached values, and dependency-cycle support (forward references).
+        tracked += ['runtime/plugins/redis', 'runtime/plugins/mongodb', 'runtime/plugins/memcached', 'runtime/plugins/golang',
+                    'blueprint/pkg/wiring', 'plugins/golang/forward', 'plugins/goproc']
+    hashes = {str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest()
+              for d in tracked for p in sorted((REPO / d).glob('*.go')) if not p.name.endswith('_test.go')}
+    write_json(root / 'application-source-hashes.json', hashes)
+    plan = json.loads((provenance / 'plan.json').read_text())
+    if bounded:
+        application = ('DSB Social Network, BOUNDED real-work Blueprint workflow (examples/dsb_sn/workflow/snbounded: '
+                       'the services as upstream DeathStarBench line by line, no timeline cap; MongoDB + Redis + '
+                       'memcached backends; social graph (962 users, '
+                       '37624 follows) seeded by DeathStarBench init_social_graph.py after every deploy, then '
+                       'pre-filled until every posting user has 128 posts')
+    elif realwork:
+        application = ('DSB Social Network, REAL-WORK Blueprint workflow (examples/dsb_sn/workflow/'
+                       'socialnetwork): MongoDB + Redis backends; social graph (962 users, 37624 follows) seeded by '
+                       'DeathStarBench init_social_graph.py after every deploy')
+    else:
+        application = ('DSB Social Network, ZERO-WORK Blueprint workflow (examples/dsb_sn/workflow/snnw): the real '
+                       'call graph, but services do no DB/cache I/O and no app compute, they only forward to their '
+                       'downstream services; MongoDB and Redis are deployed but never touched; no seeding, no pre-fill')
+    plan.update(app=app, application=application, created=datetime_now())
+    write_json(root / 'plan.json', plan)
+    shutil.copy2(provenance / 'monitor_nw.py', root)
 
 
 def datetime_now():
@@ -668,13 +780,16 @@ if __name__ == '__main__':
     parser.add_argument('--resume', action='store_true')
     parser.add_argument('--kinds', help='comma-separated subset of nt,v,pb,cgpb,sb (default: all)')
     parser.add_argument('--realwork', action='store_true', help='real Social Network workflow (app snrw)')
-    parser.add_argument('--provenance', type=Path, help='with --realwork: root whose plan.json / monitor_nw.py to copy')
+    parser.add_argument('--bounded', action='store_true',
+                        help='bounded real-work Social Network (workflow snbounded, specs docker_<kind>_es_bd, app snbd)')
+    parser.add_argument('--provenance', type=Path, help='root whose plan.json / monitor_nw.py to copy (required for '
+                                                         '--realwork and --bounded; optional for the zero-work build)')
     args = parser.parse_args()
     assert '@sha256:' in args.collector_image
     kinds = [k for k in (args.kinds or '').split(',') if k] or None
     try:
         prepare(args.out.resolve(), args.namespace, args.collector_image, args.resume, kinds,
-                realwork=args.realwork, provenance=args.provenance.resolve() if args.provenance else None)
+                realwork=args.realwork, bounded=args.bounded, provenance=args.provenance.resolve() if args.provenance else None)
     except Exception as error:
         write_json(args.out / 'prepare-status.json', {'state': 'failed', 'error': str(error)})
         raise

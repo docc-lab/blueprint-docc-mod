@@ -31,7 +31,9 @@
 #   build_deploy_dsb.sh -s docker_v_es  -n v_esrev0  --build-collector --apply
 set -uo pipefail
 
-REPO=/users/tomislav/blueprint-docc-mod
+# Tomislav-RetCtx (2026-10-30): the repository this script lives in (the blueprint-perf worktree builds its own
+# examples; the hard-coded main checkout put generated code on a different branch than the images under test)
+REPO=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 DSB=$REPO/examples/dsb_sn
 UTILS=$REPO/utils
 REGISTRY=10.10.1.1:30000
@@ -230,7 +232,10 @@ EXTRA_ARG=""; [ -n "$EXTRA" ] && EXTRA_ARG="-extra $EXTRA"
 # Select the OT client/server wrapper template per bridge kind (read by the
 # opentelemetry plugin's codegen). Derived from the spec: docker_<kind>_es -> <kind>.
 # vanilla => plain spans, no bridge data; pb/cgpb/sb => their bridge wrappers.
-OT_BRIDGE=$(echo "$SPEC" | sed -E 's/^docker_//; s/_nw$//; s/_es$//'); export OT_BRIDGE
+# Tomislav-RetCtx (2026-11-19): the upstream-matching specs are docker_<kind>_es_bd; without stripping _bd their
+# OT_BRIDGE was <kind>_es_bd, which until the Nov 6 invariant check silently meant the path bridge for every kind.
+# The specs strip _bd, then _es, for BRIDGE_KIND the same way (examples/dsb_sn/wiring/specs/docker_bounded.go).
+OT_BRIDGE=$(echo "$SPEC" | sed -E 's/^docker_//; s/_bd$//; s/_nw$//; s/_es$//'); export OT_BRIDGE
 echo "   OT_BRIDGE=$OT_BRIDGE (per-variant OT wrapper template)"
 go run wiring/main.go -w "$SPEC" $EXTRA_ARG -o "build_$NAME" || die "wiring failed (watch for dead-import codegen errors in generated golang/)"
 [ -d "$BUILD/docker" ] || die "wiring produced no build_$NAME/docker"
