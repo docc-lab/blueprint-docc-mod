@@ -49,11 +49,10 @@ func parsePropBR(s string) ([]byte, bool) {
 	return []byte(s), true
 }
 
-// decodeBRDepth extracts only the depth field (the leading varint) from
-// an encoded BR payload string, without unpacking the full message.
-// Lets OnEnd recover OnStart's depth decision without having to keep
-// an intra-process `__bag.prio` attribute around. Returns (0, false)
-// on malformed input.
+// decodeBRDepth extracts only the depth field (the leading varint) from a text-encoded `_br`
+// payload, without unpacking the rest.  The reverse-checkpoint processor uses it at OnStart for
+// spans that carry `_br` as an attribute (the legacy fixed-cpd mode) to learn the span's
+// absolute depth.  Returns (0, false) on malformed input.
 func decodeBRDepth(s string) (int, bool) {
 	raw, ok := decodeBR(s)
 	if !ok {
@@ -90,60 +89,54 @@ const (
 // payload travels on the wire (replaces the per-field baggage keys).
 const BaggageBRKey = "_br"
 
-// AttrBR is the SDK span attribute that becomes the OUTGOING `_br`
-// baggage on the next downstream RPC. The opentelemetry plugin wrappers
-// translate `__bag.*` attributes into outgoing baggage by stripping the
-// prefix, so __bag._br → baggage key "_br". The value is the packed
-// PROPAGATION snapshot (post-reset if this span is a checkpoint).
+// AttrBR is the SDK span attribute that becomes the OUTGOING `_br` baggage on the next
+// downstream RPC in the LEGACY fixed-cpd mode of PB/CGPB (onStartFixed): the instrumentation
+// turns `__bag.*` attributes into baggage by stripping the prefix, so __bag._br becomes the
+// baggage key "_br".  The value is the packed PROPAGATION snapshot (post-reset if this span is
+// a checkpoint), as text (encodeBR).  Tomislav-RetCtx: in range mode (and always for SB) the
+// propagation lives beside the span instead (wire_state.go, bridgeWire.prop) and reaches the
+// instrumentation through backend.AppendSpanBaggage.
 const AttrBR = "__bag._br"
 
-// AttrBREmit is the WIRE-EXPORT attribute the processor attaches to a
-// span when the span is a checkpoint. Its presence on the exported OTLP
-// span IS the priority signal — matching the simulator's model, where
-// emit-bytes are produced iff the span is a checkpoint (no separate
-// priority bit). The value carries the PRE-RESET packed payload (the
-// full inherited chain ending at this span). Stripped at export time
-// for non-checkpoint spans by createResourceSpans/convertAttributes.
+// AttrBREmit is the WIRE-EXPORT key of a checkpoint's payload.  Its presence on the exported
+// OTLP span IS the checkpoint signal, matching the simulator's model, where emit-bytes are
+// produced iff the span is a checkpoint (no separate priority bit).  The value is the PRE-RESET
+// packed payload: the window the span inherited, ending at this span.  In the legacy fixed-cpd
+// mode it is a text attribute set at OnStart and kept by convertAttributes iff the span ended
+// up high priority; in range mode it is never on the span: appendBridgeWire (wire_state.go)
+// adds the raw bytes at export from the span's wire entry.
 const AttrBREmit = "_br"
 
-// AttrOC is the ordinal-chain breadcrumb attached to NON-checkpoint spans:
-// packed nearest-ancestor checkpoint id (full 8-byte ckpt, pre-reset) + the ordinal
-// chain (ordinalGroups), WITHOUT endEvents/dee. Kept on the wire iff the span
-// is NON-checkpoint (low-priority); on a checkpoint the full `_br` already
-// carries ckpt+chain, so `_oc` is stripped there as redundant. Lets a
-// surviving non-checkpoint span self-anchor for reconstruction under PARTIAL
-// (duty-cycle) shedding — when its non-checkpoint ancestors were dropped and
-// no downstream checkpoint captured its ordinal.
+// AttrOC was an earlier breadcrumb for NON-checkpoint spans: the nearest checkpoint's ID plus
+// the whole ordinal chain, so a surviving span could self-anchor under partial shedding.  It
+// was replaced by AttrO (just the span's own ordinal; the chain lives in the checkpoint's
+// `_br`).  No processor writes it any more; SB's convertAttributes drops it if it appears.
 const AttrOC = "_oc"
 
-// AttrO is the MINIMAL non-checkpoint breadcrumb: key "_o" ("ordinal"), value
-// = just THIS span's own ordinal (seqNum) as a varint, emitted on the wire as
-// a proto BYTES value (not base64). Replaces the full _oc ordinal chain on
-// non-checkpoints — a surviving non-checkpoint self-places via its native
-// parent_span_id (immediate parent) + this ordinal; the inter-checkpoint chain
-// (with parent fingerprints) lives only in the checkpoint's _br. Carried
-// OnStart→export as a base64 string (UTF-8-safe intra-process); convertAttributes
-// base64-decodes and emits the raw varint bytes.
+// AttrO is the MINIMAL non-checkpoint breadcrumb of SB: key "_o" ("ordinal"), value = just THIS
+// span's own start ordinal (seqNum) as a varint, emitted on the wire as a proto BYTES value.  A
+// surviving non-checkpoint self-places via its native parent_span_id plus this ordinal; the
+// inter-checkpoint chain lives only in the checkpoint's `_br`.  Today the ordinal is kept in
+// the span's wire entry (bridgeWire.ordinal) and written at export by appendBridgeWire; the
+// attribute form is only recognised by convertAttributes for older spans.
 const AttrO = "_o"
 
-// AttrDepth is the LEAN breadcrumb (experiment): a single int64 depth on
-// NON-checkpoint spans, in place of the base64 _oc string. Minimal payload,
-// full per-KV alloc overhead — used to isolate whether the _oc collapse was
-// payload size or per-attribute allocation cost.
+// AttrDepth ("d") was an experiment: a plain int64 depth on non-checkpoint spans in place of
+// `_oc`, to tell payload size from per-attribute allocation cost.  Superseded by AttrD; no
+// processor writes it, SB's convertAttributes drops it if it appears.
 const AttrDepth = "d"
 
-// OCNameDelim separates the clean operation name from the appended base64
-// breadcrumb in a non-checkpoint span's NAME ("<name>~<base64>"). It must NOT
-// be a base64url char (A-Za-z0-9-_), so the async reconstructor can scan back
-// from the end over base64url chars to the first OCNameDelim, split off the
-// breadcrumb, and restore the clean name.
+// OCNameDelim belonged to the `_oc` experiment that appended the breadcrumb to the span NAME
+// ("<name>~<base64>"); the delimiter had to be outside the base64url alphabet so a
+// reconstructor could split the name again.  Nothing uses it now; span names are sent verbatim.
 const OCNameDelim = "~"
 
-// AttrBagPrio is the INTRA-PROCESS span attribute the SDK uses to
-// communicate the OnStart-time priority decision to OnEnd. Stripped at
-// export time along with every other __bag.* attribute — does NOT
-// reach the wire. The collector-side priorityprocessor does NOT read
-// this; it reads AttrBREmit presence instead.
+// AttrBagPrio is the INTRA-PROCESS span attribute the LEGACY fixed-cpd mode of PB/CGPB uses to
+// hand the OnStart-time scheduling decision to OnEnd (pathCheckpoint reads it when the span has
+// no wire entry).  Stripped at export with every other `__bag.*` attribute; the collector reads
+// the "bridges-priority" header and the presence of `_br`, never this.  In range mode the
+// decision is bridgeWire.priority (wire_state.go).  As a `__bag.` attribute, the legacy mode
+// also propagates it downstream as the baggage key "prio".
 const AttrBagPrio = "__bag.prio"
 
 // AttrForceLP is an intra-process escape hatch for synthetic pressure
@@ -195,7 +188,12 @@ func varintLen(n int) int {
 	return 9
 }
 
-// packBR packs the PB baggage payload: varint(depthMod) || bloomBytes.
+// packBR packs the first path-bridge payload format: varint(depthMod) || bloomBytes.
+// Tomislav-RetCtx: packBR/unpackBR and packCGPBBR/unpackCGPBBR below are the pre-anchor
+// formats (depth modulo cpd, no checkpoint ID); nothing outside the tests calls them now.
+// The formats in use are packPathBridgeBR / packCGPRBBR (legacy fixed-cpd mode),
+// packCheckpointWindowBR (range mode, checkpoint_window.go) and packStructuralBR (SB,
+// structural_truss.go).
 func packBR(depthMod int, bloomBytes []byte) []byte {
 	out := make([]byte, 0, varintLen(depthMod)+len(bloomBytes))
 	out = binary.AppendUvarint(out, uint64(maxInt(depthMod, 0)))
@@ -214,13 +212,12 @@ func unpackBR(buf []byte) (depthMod int, bloomBytes []byte, ok bool) {
 	return int(v), buf[n:], true
 }
 
-// AttrD is the path-bridge depth breadcrumb attached to interior (has-children)
-// NON-checkpoint spans: key "_d", value = varint(ABSOLUTE depth), emitted on
-// the wire as a proto BYTES value (not base64) — exactly mirroring how the SB
-// processor emits "_o". A surviving interior non-checkpoint self-places via its
-// native parent_span_id + this depth; the full anchored payload (`_br`) lives
-// only on checkpoints and leaves. Carried OnStart→export as a base64 string
-// (UTF-8-safe intra-process); convertAttributes base64-decodes to raw varint bytes.
+// AttrD is the depth breadcrumb of interior NON-checkpoint spans (every bridge): key "_d",
+// value = varint(ABSOLUTE depth), emitted on the wire as a proto BYTES value.  A surviving
+// interior non-checkpoint self-places via its native parent_span_id plus this depth; the full
+// anchored payload (`_br`) lives only on checkpoints and leaves.  Today the depth is kept in
+// the span's wire entry (bridgeWire.depth) and written at export by appendBridgeWire; the
+// legacy fixed-cpd mode still carries it as a text attribute that convertAttributes decodes.
 const AttrD = "_d"
 
 // pbBloomCapacity is the path-bridge bloom sizing population: cpd-1, NOT cpd.

@@ -1,4 +1,3 @@
-// Package otelcol implements a tracer [backend.Tracer] client interface for the OpenTelemetry collector.
 package otelcol
 
 import (
@@ -31,14 +30,15 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// CallGraphBridgeProcessor mirrors StructuralBridgeProcessor's
-// export/metrics architecture exactly — dual HP/LP buffers,
-// priority-homogeneous batched export with the "bridges-priority: hp|lp"
-// gRPC metadata header, retry-off client, and the full per-priority counter
-// set logged as a `cgpb_processor_metrics` line. The ONLY thing that
-// differs from SB is the breadcrumb composition in OnStart (CGPRB =
-// full-width-ckpt-anchored PCRB + a window-local hash array; mirrors
-// bridges/bridge/cgprb.go) and the `_d`/`_br` wire emission in
+// CallGraphBridgeProcessor is the call-graph + path bridge (CGPB): PB plus a window-local hash
+// array of fan-out witnesses (one (parent span ID, depth) record per branching parent, carried
+// by that parent's second-started child).  It shares StructuralBridgeProcessor's export/metrics
+// architecture exactly: dual HP/LP buffers, priority-homogeneous batched export with the
+// "bridges-priority: hp|lp" gRPC metadata header, export retry per OTLP_RETRY (off in every
+// campaign), and the full per-priority counter set logged as a `cgpb_processor_metrics` line.
+// What differs is the bridge state built at OnStart: in range mode the checkpoint window of
+// checkpoint_window.go with callGraph=true; in the legacy fixed-cpd mode the CGPRB payload of
+// onStartFixed (mirrors bridges/bridge/cgprb.go) and the `_d`/`_br` attribute handling in
 // convertAttributes.
 type CallGraphBridgeProcessor struct {
 	mu sync.RWMutex
@@ -48,9 +48,9 @@ type CallGraphBridgeProcessor struct {
 
 	// Configuration
 	agentEndpoint string
-	ancestryMode  AncestryMode
+	ancestryMode  AncestryMode // always AncestryModePB; not read by this processor (defs.go)
 
-	bloomFilter *bloom.BloomFilter
+	bloomFilter *bloom.BloomFilter // set at construction, never read: OnStart builds its own filters
 
 	// Background processing
 	stopChan chan struct{}

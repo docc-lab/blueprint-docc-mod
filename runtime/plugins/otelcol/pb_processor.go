@@ -1,4 +1,3 @@
-// Package otelcol implements a tracer [backend.Tracer] client interface for the OpenTelemetry collector.
 package otelcol
 
 import (
@@ -31,18 +30,18 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// PathBridgeProcessor mirrors StructuralBridgeProcessor's export/metrics
-// architecture exactly — dual HP/LP buffers, priority-homogeneous batched
-// export with the "bridges-priority: hp|lp" gRPC metadata header, retry-off
-// client, and the full per-priority counter set logged as a
-// `pb_processor_metrics` line — so the collector's priority processor can
-// shed LP selectively and the SDK-side CP-loss numbers are measured, not
-// estimated. The ONLY thing that differs from SB is the breadcrumb
-// composition in OnStart (PCRB: full-width-ckpt-anchored path bridge, mirrors
-// bridges/bridge/pcrb.go) and the `_d`/`_br` wire emission in
-// convertAttributes. Reuses SB's package-level tunables (SBExportInterval,
-// SBBatchSize, SBMetricsInterval, MetadataPriorityKey, sbBufEntry) and the
-// shared grpcDeadline / grpcRetryEnabled knobs.
+// PathBridgeProcessor is the path bridge (PB).  It shares StructuralBridgeProcessor's
+// export/metrics architecture exactly: dual HP/LP buffers, priority-homogeneous batched export
+// with the "bridges-priority: hp|lp" gRPC metadata header, export retry per OTLP_RETRY (off in
+// every campaign), and the full per-priority counter set logged as a `pb_processor_metrics`
+// line, so the collector's priority processor can shed LP selectively and the SDK-side CP-loss
+// numbers are measured, not estimated.  What differs from SB is the bridge state built at
+// OnStart and emitted at OnEnd: in range mode the checkpoint window of checkpoint_window.go
+// (onStartCheckpointWindow, shared with CGPB); in the legacy fixed-cpd mode the ckpt-anchored
+// PCRB payload of onStartFixed (mirrors bridges/bridge/pcrb.go) and the `_d`/`_br` attribute
+// handling in convertAttributes.  Reuses SB's package-level tunables (SBExportInterval,
+// SBBatchSize, SBMetricsInterval, MetadataPriorityKey, sbBufEntry) and the shared
+// grpcDeadline / grpcRetryEnabled knobs.
 type PathBridgeProcessor struct {
 	mu sync.RWMutex
 
@@ -51,9 +50,9 @@ type PathBridgeProcessor struct {
 
 	// Configuration
 	agentEndpoint string
-	ancestryMode  AncestryMode
+	ancestryMode  AncestryMode // always AncestryModePB; not read by this processor (defs.go)
 
-	bloomFilter *bloom.BloomFilter
+	bloomFilter *bloom.BloomFilter // set at construction, never read: OnStart builds its own filters
 
 	// Background processing
 	stopChan chan struct{}

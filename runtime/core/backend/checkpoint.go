@@ -7,12 +7,15 @@ import (
 	"go.opentelemetry.io/otel/trace"
 )
 
-// ReverseBaggageKey is an SDK-to-instrumentation carrier. Its value becomes
-// retCtx on the RPC response; it must not enter forward request baggage.
+// ReverseBaggageKey was the SDK-to-instrumentation carrier of the reverse context: the SDK
+// wrote its decision to this attribute and the wrapper read it back to put it on the RPC
+// response.  Tomislav-RetCtx: PrepareCheckpoint now returns the carrier directly, so nothing
+// writes this attribute any more; the key family is kept so IsReverseBaggageKey still keeps it
+// out of forward baggage and exports (and ReadReverseBaggage still serves the tests).
 const ReverseBaggageKey = "__bag.rev"
 
-// Tomislav-RetCtx: ReverseTrussInputKey passes received trusses to the SDK on a live span.
-// Only the SDK decides whether to consume them or return them in __bag.rev.
+// Tomislav-RetCtx: ReverseTrussInputKey was how received trusses reached the SDK on a live
+// span; they are now the `returned` argument of PrepareCheckpoint.  Kept for the same reason.
 const ReverseTrussInputKey = "__bag.rev_in"
 
 // IsReverseBaggageKey identifies private return carriers and SDK decision state.

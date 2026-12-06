@@ -1,4 +1,3 @@
-// Package otelcol implements a tracer [backend.Tracer] client interface for the OpenTelemetry collector.
 package otelcol
 
 import (
@@ -75,9 +74,9 @@ type StructuralBridgeProcessor struct {
 
 	// Configuration
 	agentEndpoint string
-	ancestryMode  AncestryMode
+	ancestryMode  AncestryMode // always AncestryModePB; not read by this processor (defs.go)
 
-	bloomFilter *bloom.BloomFilter
+	bloomFilter *bloom.BloomFilter // set at construction, never read: OnStart builds its own filters
 
 	// Tomislav-RetCtx: delayed orthogonal trusses (paper §3.4) produced at
 	// server OnEnd, drained by the next OnStart in this process.
@@ -91,11 +90,6 @@ type StructuralBridgeProcessor struct {
 	// Tracks in-flight per-batch export goroutines so Shutdown can wait
 	// for them to drain before closing the gRPC client.
 	exportWG sync.WaitGroup
-
-	// sbBufEntry pairs a ResourceSpans with its CP/LP classification so
-	// the flush path can attribute send-failure drops to the correct
-	// priority bucket (cpDropped vs lpDropped). The priority bit is
-	// already known at routeToPipeline time — we just have to carry it.
 
 	// Two physical buffers, separated by CP/LP classification at OnEnd.
 	// flushBuffer drains them sequentially with HP preference: it snaps
@@ -167,8 +161,6 @@ type StructuralBridgeProcessor struct {
 	cpDropped  int64
 	lpDropped  int64
 
-	// AI_ADDED: Removed serverSideSpans map and ssLock - now using hasChildren attribute instead
-
 	// Config discovery
 	configDiscoveryPort int
 	httpClient          *http.Client
@@ -220,13 +212,6 @@ func NewStructuralBridgeProcessor(ctx context.Context, agentEndpoint string, con
 	}
 
 	slog.Info("✅ StructuralBridgeProcessor created successfully")
-
-	// Resolve ancestry mode from environment (default: bloom)
-	// mode := AncestryMode(os.Getenv("ANCESTRY_MODE"))
-	// if mode == "" {
-	// 	// mode = AncestryModeBloom
-	// 	mode = AncestryModeHash
-	// }
 
 	// Parse config discovery port
 	configDiscoveryPortInt, err := strconv.Atoi(configDiscoveryPort)
@@ -712,6 +697,9 @@ func (p *StructuralBridgeProcessor) OnEnd(s sdktrace.ReadOnlySpan) {
 			select {
 			case p.delayedQueue() <- d:
 			default:
+				// Code-review - Tomislav: Should we even be allowing this tpo happen?
+				// Dropping DEE bungles a whole trace... Possibly just make the
+				// DEE accumulator unbounded?
 				atomic.AddInt64(&p.deeDropped, 1)
 			}
 		}
@@ -720,12 +708,11 @@ func (p *StructuralBridgeProcessor) OnEnd(s sdktrace.ReadOnlySpan) {
 	p.routeToPipeline(s, attrs, w, structuralCheckpoint(s.SpanKind(), attrs, w))
 }
 
-// routeToPipeline builds the ResourceSpans envelope and appends it to
-// the single buffer. The `highPriority` arg flows down to
-// convertAttributes, which keeps the `_br` breadcrumb attribute on the
-// wire iff highPriority — that PRESENCE is the priority signal the
-// collector-side priority processor reads. The SDK itself no longer
-// treats priorities differently at the export layer.
+// routeToPipeline counts the span, builds its Span proto and appends it to the HP or the LP
+// buffer.  highPriority also flows into buildSpanProto: a checkpoint carries `_br` on the wire,
+// an ordinary span `_o` and `_d`.  The collector's priority processor admits or refuses the
+// batch by the "bridges-priority" header, so the presence of `_br` is the checkpoint signal in
+// the stored trace while the header is the admission signal in flight.
 func (p *StructuralBridgeProcessor) routeToPipeline(s sdktrace.ReadOnlySpan, attrs []attribute.KeyValue, w *bridgeWire, highPriority bool) {
 	atomic.AddInt64(&p.spansReceived, 1)
 	if highPriority {
@@ -769,10 +756,10 @@ func (p *StructuralBridgeProcessor) buildSpanProto(s sdktrace.ReadOnlySpan, attr
 	traceID := s.SpanContext().TraceID()
 	spanID := s.SpanContext().SpanID()
 
-	// KV-breadcrumb: breadcrumbs ride the wire as proto-BYTES KV pairs, gated by
-	// priority in convertAttributes — checkpoints carry _br (AttrBREmit, full
-	// chain), non-checkpoints carry _o (AttrO, just this span's ordinal varint).
-	// No name-append; the operation name is sent verbatim.
+	// The bridge breadcrumbs ride the wire as proto BYTES values: a checkpoint carries `_br`
+	// (the window it inherited), an ordinary span `_o` (its start ordinal) and `_d` (its depth).
+	// They come from the span's wire entry (appendBridgeWire, wire_state.go); convertAttributes
+	// only strips the intra-process attributes.  The operation name is sent verbatim.
 	name := s.Name()
 	spanProto := &tracepb.Span{
 		TraceId:           traceID[:],
@@ -958,31 +945,12 @@ func (p *StructuralBridgeProcessor) convertStatus(status sdktrace.Status) *trace
 	}
 }
 
-// convertAttributes applies the SB processor's wire-emission policy,
-// matching the bridges trace_simulator model exactly:
-//
-//  1. Strip every `__bag.*` attribute — those are intra-process signals
-//     (OnStart-to-OnEnd priority, outgoing baggage triggers, etc.) and
-//     never belong on the wire.
-//  2. Strip Blueprint instrumentation helpers (`depth`, `hasChildren`,
-//     `childCount`, `eventCount`, `remEndEvents`) — these are used by
-//     OnEnd's classification logic, not part of the wire payload.
-//  3. Strip `_br` (AttrBREmit, the breadcrumb wire-emission) unless
-//     this span ended up high-priority. The breadcrumb's PRESENCE on
-//     the wire IS the checkpoint signal — there is no separate
-//     priority bit. Matches trace_simulator's emit-iff-checkpoint model
-//     and the simulator's `BRPropertyNameOverheadBytes + TypeID +
-//     payload` accounting (we encode the type marker implicitly via
-//     the attribute key "_br").
-//  4. Pass every other attribute through unchanged.
-//
-// Build the result with `append`, not by fixed-index assignment, so
-// skipped entries don't leave nil holes in the returned slice.
-// bridgeBytesKV builds a proto KeyValue whose value is the RAW bytes of a
-// bridge breadcrumb, decoded from its base64 intra-process carrier. Emitting
-// the packed payload as an OTLP bytes_value (rather than a base64 string)
-// drops the ~33% base64 inflation on the wire — and for `_o` the value is just
-// the ordinal varint (1-2 bytes). On malformed base64, raw is nil → empty bytes.
+// bridgeBytesKV builds a proto KeyValue whose value is the RAW bytes of a bridge breadcrumb
+// that was carried as a base64 string attribute (the legacy fixed-cpd mode of PB/CGPB).
+// Emitting the packed payload as an OTLP bytes_value rather than a base64 string drops the
+// ~33% base64 inflation on the wire.  On malformed base64, raw is nil, i.e. empty bytes.  Used
+// by the three bridges' convertAttributes; in range mode the breadcrumbs come from the wire
+// entry instead (appendBridgeWire, wire_state.go).
 func bridgeBytesKV(key, b64 string) *commonpb.KeyValue {
 	raw, _ := decodeBR(b64)
 	return &commonpb.KeyValue{
@@ -991,6 +959,23 @@ func bridgeBytesKV(key, b64 string) *commonpb.KeyValue {
 	}
 }
 
+// convertAttributes applies the SB processor's wire-emission policy, matching the bridges
+// trace_simulator model:
+//
+//  1. Strip every `__bag.*` attribute: intra-process signals (OnStart-to-OnEnd priority,
+//     outgoing baggage triggers, force_lp, the reverse-path keys) never belong on the wire.
+//  2. Strip the instrumentation's helpers (`depth`, `hasChildren`, `childCount`, `eventCount`,
+//     `remEndEvents`): OnEnd's classification and the delayed end events use them, the wire
+//     payload does not.
+//  3. Breadcrumbs that arrive as attributes (legacy mode only): keep `_br` iff this span ended
+//     up high priority, `_o` / `_d` iff it did not, as raw bytes (bridgeBytesKV).  The presence
+//     of `_br` on the wire IS the checkpoint signal; there is no separate priority bit.  `_oc`
+//     and `d` are older breadcrumbs nothing writes any more; they are dropped if they appear.
+//     In range mode the breadcrumbs are appended afterwards from the wire entry
+//     (appendBridgeWire).
+//  4. Everything else passes through unchanged (including `padding`).
+//
+// Built with append, not fixed-index assignment, so skipped entries leave no nil holes.
 func (p *StructuralBridgeProcessor) convertAttributes(attrs []attribute.KeyValue, highPriority bool) []*commonpb.KeyValue {
 	out := make([]*commonpb.KeyValue, 0, len(attrs))
 	for _, attr := range attrs {

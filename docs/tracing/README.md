@@ -3,7 +3,16 @@
 A map of every part of this repository that has to do with tracing and OpenTelemetry: what each
 directory and file does, where it came from, what is used and what is not, and an order to review it
 in. Written 2026-10-15 at commit `8d343578` (branch `retctx-grpc-interceptors`); line counts are
-from that commit.
+from that commit. Updated 2026-10-19 on branch `code-review` after a full review pass.
+
+Companion documents in this directory:
+
+* `REVIEW.md`: the review notes: the hook order of one hop, the context-key and attribute-key
+  contracts, the ordering invariants, concurrency and lifetimes, notes per area, the legacy and
+  dead-code inventory, the test map, and what the review pass changed.
+* `BUG_REPORT.md`: the prospective bugs found (F-01 to F-15), with severity and scenario.
+* `utils/grpc_interceptors/README.md`: the dated journal of the interceptor project (plan, test
+  methods, every measurement).
 
 **Origin** in the tables is relative to the fork point, upstream Blueprint commit `1e5478a0`
 (Vaastav Anand, 2025-03-24):
@@ -101,7 +110,7 @@ validation and measurement.
 | HP / LP | high / low priority export classes |
 | truss | the data a checkpoint carries about the spans around it |
 | reverse context, retCtx | data travelling back up the call path with each response: checkpoints a child could not keep (`runtime/core/backend/reversetruss*.go`); raw bytes in the process, text only where a carrier needs text |
-| `_rc` | exported span attribute: a reverse checkpoint a span took over |
+| `_rc` | exported span attribute: a reverse checkpoint a span took over (vanilla; since 2026-10-29 a bridge span folds it into its one `_br` bytes attribute instead) |
 | PB, CGPB, SB, EB | path bridge, call-graph + path bridge, structural bridge, exact bridge (span processors) |
 | vanilla, `v` | plain OpenTelemetry tracing with the same export path, no bridge |
 
@@ -132,7 +141,8 @@ its own export to the collector.
 
 | file | lines | what it does |
 |---|---|---|
-| `trace.go` | 172 | `NewOTCollectorTracer`: picks the processor by `BRIDGE_KIND`, wraps it in the reverse-checkpoint processor, sets the head sampler (`OTEL_SAMPLE_RATIO`) |
+| `doc.go` | 46 | the package overview: entry point, the processors, where bridge state lives, the reverse path, export, diagnostics |
+| `trace.go` | 171 | `NewOTCollectorTracer`: picks the processor by `BRIDGE_KIND`, wraps it in the reverse-checkpoint processor, sets the head sampler (`OTEL_SAMPLE_RATIO`) |
 | `defs.go` | 75 | baggage keys, ancestry modes, Bloom filter defaults, the collector's config response type |
 | `pack.go` | 402 | the packed `_br` formats of the bridges; `encodeBR`/`decodeBR` (text, for attributes) and `propBR`/`parsePropBR` (raw, for baggage) |
 | `checkpoint_distance.go` | 101 | `checkpointRange`: the CPD range discovered from the collector; the forward TTL byte |
@@ -347,6 +357,13 @@ processors fetch it from the collector's config endpoint at startup.
   collector configures no CPD range; the experiments always configure one.
 * **`BuildRetCtx`** (`backend/reversetruss.go`) has no callers; it is the only producer of the
   JSON form of the reverse context and of parent fingerprints.
+* **More dead or legacy code**, found in the 2026-10-19 pass and listed with evidence in
+  `REVIEW.md` section 7: `spanHasChildren`, `isPathCheckpoint` and `StructuralBridgeProcessor.isCheckpoint`
+  (`reverse_checkpoint.go`), `getConfigMap` (every processor), `getBaggageKeys` (`defs.go`),
+  `packBR`/`unpackBR`/`packCGPBBR`/`unpackCGPBBR`/`traceIDHexTo16Bytes` (`pack.go`), the
+  `AttrOC`/`AttrDepth`/`OCNameDelim` keys nothing writes, the `bloomFilter` and `ancestryMode`
+  fields of the three bridges, the `__rt_depth` baggage key that is read but never written
+  (`BUG_REPORT.md` F-06), and `ReadReverseBaggage` (tests only).
 * **Generated build output is tracked in git**: 148,990 of the repository's 152,077 tracked files
   are under `examples/*/build_*/` (generated code plus copies of `runtime/`). Searching the
   repository finds runtime files many times over; review the originals under `runtime/` and
@@ -354,7 +371,10 @@ processors fetch it from the collector's config endpoint at startup.
 * **`bridges`** (repository root, 8.9 MB) is a compiled executable tracked in git.
 * **gomarkdoc READMEs** (`plugins/*/README.md`, `runtime/plugins/*/README.md`) were generated at
   some point and not regenerated since; some are out of date.
-* **Comment convention**: changes in this fork are marked `Tomislav-RetCtx:` in comments.
+* **Comment convention**: changes in this fork are marked `Tomislav-RetCtx:` in comments. The
+  user's own review notes on branch `code-review` are marked `Code-review - Tomislav:`.
+* **One package comment**: `runtime/plugins/otelcol/doc.go` holds the package overview; the
+  processor files no longer repeat the one-line package comment.
 
 ## 11. A review order
 

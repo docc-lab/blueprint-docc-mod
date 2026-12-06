@@ -4,7 +4,9 @@ import (
 	"github.com/blueprint-uservices/blueprint/runtime/plugins/bloom"
 )
 
-// Constants for baggage keys
+// Tomislav-RetCtx: baggage keys of the first (October 2025) priority processor
+// (priority_processor.go), which carried the ancestry Bloom filter and hash array as separate
+// `__bag.` attributes.  The bridges in use pack everything into one `_br` value (pack.go).
 const (
 	BAG_BLOOM_FILTER       = "__bag.bf"
 	BAG_HASH_ARRAY         = "__bag.ha"
@@ -20,24 +22,27 @@ const (
 	AncestryExtraKey = "ancestry2"
 )
 
-// AncestryMode selects the ancestry encoding strategy
+// AncestryMode selects the ancestry encoding of the priority processor (ANCESTRY_MODE at run
+// time; one byte so the exported tag costs one byte).  The bridges in use set AncestryModePB
+// and never read it.
 type AncestryMode string
 
 var (
-	// AncestryModeBloom  AncestryMode = "bloom"
-	// AncestryModeHash   AncestryMode = "hash"
-	// AncestryModeHybrid AncestryMode = "hybrid"
-	AncestryModePB     AncestryMode = AncestryMode(string([]byte{0x00}))
-	AncestryModeHash   AncestryMode = AncestryMode(string([]byte{0x01}))
-	AncestryModeHybrid AncestryMode = AncestryMode(string([]byte{0x02}))
+	AncestryModePB     AncestryMode = AncestryMode(string([]byte{0x00})) // the ancestry Bloom filter
+	AncestryModeHash   AncestryMode = AncestryMode(string([]byte{0x01})) // the hash array of ancestor IDs
+	AncestryModeHybrid AncestryMode = AncestryMode(string([]byte{0x02})) // reserved; not implemented
 )
 
-// Manual toggle: when true, both high and low priority spans are exported
-// via the high-priority OTLP client (single channel). When false, low
-// priority spans use a separate OTLP client/endpoint.
+// Manual toggle of the priority processor: when true, both high and low priority spans are
+// exported via the high-priority OTLP client (single channel); when false, low priority spans
+// use a separate OTLP client/endpoint.  The bridges in use always have one client and mark the
+// priority with the "bridges-priority" header instead.
 const singleOTLPClient = true
 
-// Bloom filter parameters (m = bit array size, k = number of hash functions)
+// Legacy fixed-cpd Bloom geometry (m = bit array size, k = number of hash functions),
+// process-wide: PB/CGPB resize it at startup from the discovered cpd (fetchFullConfig).  Range
+// mode does not use it: every window distance has its own geometry (checkpointBlooms,
+// checkpoint_window.go).
 var (
 	BloomFilterM uint64 = 10 // Size of bit array in bits
 	BloomFilterK uint   = 7  // Number of hash functions
@@ -65,7 +70,7 @@ func createEmptyBloomFilter() *bloom.BloomFilter {
 	return bloom.New(BloomFilterM, BloomFilterK)
 }
 
-// getBaggageKeys returns the keys from a baggage map for logging
+// getBaggageKeys returns the keys from a baggage map for logging.  Unused.
 func getBaggageKeys(baggage map[string]string) []string {
 	keys := make([]string, 0, len(baggage))
 	for k := range baggage {

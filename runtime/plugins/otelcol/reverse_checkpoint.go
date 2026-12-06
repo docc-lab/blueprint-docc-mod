@@ -26,22 +26,20 @@ const reverseDepthAttribute = "__bag." + reverseDepthBaggageKey
 // per-span state has been released.
 const checkpointRejectedAttribute = "__bag.rev_rejected"
 
-// Tomislav-RetCtx: reverseCheckpointProcessor finalizes leaf rejection and
-// independent reverse TTLs/probability trials, preserving each truss's origin.
-// All spans still reach the normal processor and export buffer. Checkpoint
-// rejection changes the exported span's checkpoint role, not its admission.
-// Tomislav-RetCtx: per-span state the reverse path needs between OnStart and
-// PrepareCheckpoint. It used to ride on the span as `__bag.`-prefixed attributes
-// that were stripped at export -- values written only so they could be read back
-// one stack frame later. That was expensive twice over: every read locked the span
-// and ran a full dedupe pass with a fresh map, and every write lengthened the
-// attribute slice that the export path's snapshot() then has to dedupe for EVERY
-// span. Keeping them here mirrors what the forward path already does for
-// per-request state (ir_ot_server.go stashes childCount, childrenTracker and the
-// rest as context-carried pointers and touches the span exactly once, at the end).
+// Tomislav-RetCtx: reverseSpanState is the per-span state the reverse path needs between
+// OnStart and PrepareCheckpoint: the span's absolute depth, whether the forward bridge
+// scheduled it as a checkpoint, whether PrepareCheckpoint already ran, and what it decided to
+// forward (carried).  It used to ride on the span as `__bag.`-prefixed attributes that were
+// stripped at export -- values written only so they could be read back one stack frame later.
+// That was expensive twice over: every read locked the span and ran a full dedupe pass with a
+// fresh map, and every write lengthened the attribute slice that the export path's snapshot()
+// then has to dedupe for EVERY span.  Keeping it beside the span mirrors what the forward
+// path does for per-request state (the wrappers and the interceptors' requestState keep
+// childCount, endEvents and the rest on the context and touch the span once, at the end).
 //
-// Keyed by SpanID and removed at OnEnd, so a span that never ends is the only way
-// to retain an entry; in this workload every span ends.
+// Bridge spans keep this state inside their wire entry (wire_state.go, bridgeWire.rev); spans
+// without one (vanilla, the legacy fixed-cpd mode) use the processor's own table, keyed by
+// span ID and cleared at OnEnd, so a span that never ends is the only way to retain an entry.
 type reverseSpanState struct {
 	depth     uint64
 	scheduled bool
@@ -49,6 +47,12 @@ type reverseSpanState struct {
 	carried   string
 }
 
+// Tomislav-RetCtx: reverseCheckpointProcessor wraps the bridge processor when REVERSE_TRUSS=on.
+// It finalizes leaf rejection and the independent reverse TTLs / probability trials of the
+// returned trusses, preserving each truss's origin.  All spans still reach the wrapped processor
+// and its export buffers: a rejection changes the exported span's checkpoint role, not its
+// admission.  It is the backend.CheckpointPreparer the instrumentation calls before a span ends
+// (PrepareCheckpoint below).
 type reverseCheckpointProcessor struct {
 	sdktrace.SpanProcessor
 	states         *reverseStateTable
@@ -252,7 +256,9 @@ type checkpointTracerProvider struct {
 	backend.CheckpointPreparer
 }
 
-// isPathCheckpoint is shared by PB/CGPB finalization and export classification.
+// isPathCheckpoint classifies from a fresh attribute read.  The processors' OnEnd use
+// pathCheckpoint over the attribute slice they already hold; only the unused isCheckpoint
+// (bottom of this file) still calls this.
 func isPathCheckpoint(s sdktrace.ReadOnlySpan) bool {
 	return pathCheckpoint(s.SpanKind(), s.Attributes(), bridgeWires.load(s.SpanContext().SpanID()))
 }
@@ -287,9 +293,11 @@ func isScheduledPathCheckpoint(attrs []attribute.KeyValue) bool {
 	return false
 }
 
-// Tomislav-RetCtx: both helpers take the attribute slice the caller already has.
-// They used to re-fetch it, which meant a second locked dedupe pass for data the
-// caller was holding.
+// Tomislav-RetCtx: spanHasChildrenIn takes the attribute slice the caller already holds (it
+// used to re-fetch it, a second locked dedupe pass for data the caller had).  The attributes
+// are the ones the instrumentation sets after the service returns: hasChildren (PB),
+// childCount (CGPB, SB), eventCount (older templates).  spanHasChildren is the convenience
+// form; nothing in this package calls it any more.
 func spanHasChildren(s sdktrace.ReadOnlySpan) bool { return spanHasChildrenIn(s.Attributes()) }
 
 func spanHasChildrenIn(attrs []attribute.KeyValue) bool {
@@ -319,6 +327,9 @@ func structuralCheckpoint(kind trace.SpanKind, attrs []attribute.KeyValue, w *br
 	return pathCheckpoint(kind, attrs, w)
 }
 
+// isCheckpoint is the older form of structuralCheckpoint that fetches the attributes itself
+// (twice: here and again in isPathCheckpoint).  Nothing calls it any more: SB's OnEnd
+// classifies with structuralCheckpoint over the attribute slice it already holds.
 func (p *StructuralBridgeProcessor) isCheckpoint(s sdktrace.ReadOnlySpan) bool {
 	var forceLP, rejected, reverseCheckpoint bool
 	for _, attr := range s.Attributes() {
@@ -331,8 +342,8 @@ func (p *StructuralBridgeProcessor) isCheckpoint(s sdktrace.ReadOnlySpan) bool {
 			forceLP = attr.Value.AsBool()
 		}
 	}
-	// Tomislav-RetCtx: SB shares the PB/CGPB window classification; force_lp
-	// keeps synthetic pressure spans ordinary.
+	// rejected and reverseCheckpoint are read again inside isPathCheckpoint; only forceLP is
+	// used here (synthetic pressure spans stay ordinary).
 	_, _, _ = rejected, reverseCheckpoint, forceLP
 	return !forceLP && isPathCheckpoint(s)
 }

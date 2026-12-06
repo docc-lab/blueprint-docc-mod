@@ -1,6 +1,14 @@
 package backend
 
-// Reverse-truss (retCtx) support - split out of trace.go per Raja
+// Tomislav-RetCtx: the reverse context (retCtx): what travels back up the call path with each
+// response.  A checkpoint a child could not keep (a rejected leaf, or one being forwarded on)
+// is a "returned checkpoint": its span ID, absolute depth and truss bytes, plus an optional
+// reverse TTL.  This file holds the data model (TrussSegment, ReturnedCheckpoint), the
+// envelope codecs (the packed form in reversetruss_packed.go is the one in use; the JSON
+// envelope here is kept for the legacy ancestry segments), routing (RouteRetCtx*: which
+// segments a span takes over and which it forwards), fan-in (MergeRetCtx and the per-request
+// RetMerge accumulator), the run-time toggles (REVERSE_TRUSS, RT_*) and the BRIDGES_RT
+// counters.  Originally split out of trace.go.
 import (
 	"context"
 	"encoding/base64"
@@ -304,6 +312,9 @@ func DecodeRetCtx(s string) (fp, parent string, m uint64, k uint, amqs [][]byte)
 
 // BuildRetCtx creates this node's truss: an ancestry Bloom (self + parent
 // fingerprints) as one AMQ segment, concatenated with the children's merged truss.
+// Tomislav-RetCtx: no caller in this fork (the bridges return checkpoint segments through
+// EncodeCheckpointRetCtx*); it is the only producer of the legacy AMQ / JSON envelope form and
+// of parent fingerprints.
 func BuildRetCtx(ctx context.Context, traceCtx string, sc trace.SpanContext) string {
 	m, k := rtBloom()
 	bf := bloom.New(m, k)

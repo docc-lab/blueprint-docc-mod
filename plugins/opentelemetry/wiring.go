@@ -13,6 +13,17 @@
 //
 // Calling [Instrument] will generate client and server side wrappers responsible for starting and stopping spans as well as correctly propagating the context across service boundaries.
 //
+// Tomislav-RetCtx: a service deployed over gRPC or HTTP can instead be traced without wrappers:
+//
+//	opentelemetry.InstrumentGRPC(spec, "my_service", "collector_name")   // gRPC interceptors
+//	opentelemetry.InstrumentHTTP(spec, "my_service", "collector_name")   // HTTP middleware
+//
+// The service interface is left unchanged and the trace context travels in gRPC metadata or HTTP
+// headers; the runtime code is in runtime/plugins/opentelemetry/interceptors.  Setting
+// OT_GRPC_MODE=wrapper at build time makes both fall back to [Instrument].  The DeathStarBench
+// specs use these.  In all three cases the bridge kind the generated code is built for comes from
+// OT_BRIDGE at build time (v, pb, cgpb, sb) and must match BRIDGE_KIND at run time.
+//
 // To redirect a process's logging statements to opentelemetry generated spans:
 //
 //	opentelemetry.Logger(spec, "my_process")

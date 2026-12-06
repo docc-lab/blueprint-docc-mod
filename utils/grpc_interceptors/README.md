@@ -1604,3 +1604,17 @@ warm-up CPU (its run 6 had a stalled warm-up): +0.2% becomes -0.0%.
   HotelReservation only compile-checked.
 * Bridge kind still comes from `OT_BRIDGE` at build time; could become a wiring argument.
 * Nothing is committed yet.
+
+### 2026-10-19: Review pass on `code-review` (documentation and comments only)
+
+A full read of the tracing code on branch `code-review` (HEAD `7abfa16e` plus the user's
+uncommitted review comments), with the race test suite run before and after. No code line
+changed; comments were corrected where they had drifted from the code, and three documents were
+added or updated in `docs/tracing/`: `README.md` (the map, updated), `REVIEW.md` (the hook order
+of one hop, the context-key and attribute-key contracts, the ordering invariants, concurrency and
+lifetimes, notes per area, the dead-code inventory, the test map) and `BUG_REPORT.md` (14
+findings, F-01 to F-14). The two findings a reader of this journal should know about: the
+`BRIDGES_RT` counter dump exits the process on SIGTERM before the processors flush (F-01), and
+the SB payload decoder's unbounded end-group count (F-02) is still present on this branch (fixed
+on `perf-own-code`, merged into `retctx-grpc-interceptors` later the same day). The generated-wrapper test fails because its fixture implements the old
+`PrepareCheckpoint` signature (F-11), as it did at the base commit.

@@ -1,4 +1,3 @@
-// Package otelcol implements a tracer [backend.Tracer] client interface for the OpenTelemetry collector.
 package otelcol
 
 import (
@@ -418,11 +417,8 @@ func (p *VanillaProcessor) OnEnd(s sdktrace.ReadOnlySpan) {
 	p.routeToPipeline(s)
 }
 
-// routeToPipeline builds the mutable Span proto for s and appends it to
-// the buffer alongside its InstrumentationScope. The proto's Attributes /
-// Events slices stay mutable in the buffer so subsequent stages (e.g.
-// bridge processors that need to append breadcrumb attributes between
-// OnEnd and the next flush) can extend them in place.
+// routeToPipeline builds the Span proto for s and appends it to the buffer alongside its
+// InstrumentationScope; flushBuffer groups the buffer by scope at export time.
 func (p *VanillaProcessor) routeToPipeline(s sdktrace.ReadOnlySpan) {
 	spanProto := p.buildSpanProto(s)
 	p.spanLock.Lock()
